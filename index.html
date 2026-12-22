@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Amin — Personal Website</title><meta name="description" content="The personal website of Amin.">
 <link rel="stylesheet" href="style.css"></head><body>
-<header class="nav"><a class="logo" href="#">AMIN<span>.</span></a><nav><a href="#about">About</a><a href="#now">Now</a><a href="#contact">Contact</a></nav></header>
+<header class="nav"><a class="logo" href="#">AMIN<span>.</span></a><nav><a href="#about">About</a><a href="#now">Now</a><a href="#analyzer">Digit Analyzer</a><a href="#contact">Contact</a></nav></header>
 <main>
 <section class="hero"><div class="avatar">A</div><p class="eyebrow">Hello, I'm</p><h1>Amin</h1>
 <p class="tagline">Building new things, one idea at a time.</p>
@@ -15,6 +15,33 @@
 <li><strong>Building:</strong> this website, on my own GitHub</li>
 <li><strong>Learning:</strong> how websites and code really work</li>
 <li><strong>Next:</strong> whatever I decide — watch this space</li></ul></section>
+
+<section id="analyzer" class="card analyzer">
+<h2>Expert Analysis Tool — Live Dashboard</h2>
+<p class="muted">Deriv Digits · Matches / Differs · digits 0–9</p>
+<label>Contract type
+<select id="contract"><option>Matches</option><option>Differs</option></select></label>
+<label>Volatility
+<select id="symbol">
+<option value="R_10">Volatility 10 Index</option>
+<option value="R_25">Volatility 25 Index</option>
+<option value="R_50">Volatility 50 Index</option>
+<option value="R_75">Volatility 75 Index</option>
+<option value="R_100" selected>Volatility 100 Index</option>
+</select></label>
+<div class="price" id="price">—</div>
+<div class="muted" id="status">Live data connection</div>
+<button id="toggle" class="start">START ANALYSIS</button>
+<div id="digits" class="digits"></div>
+<div class="signal">
+<button class="pill" id="matchesBtn">Matches</button>
+<div class="circle" id="signalDigit">–</div>
+<button class="pill" id="differsBtn">Differs</button>
+</div>
+<p id="signalText">Press START ANALYSIS. The tool collects live ticks, counts digits 0–9, and shows the ticket digit.</p>
+<p class="muted" id="trend">Trend: — · Signal strength: —</p>
+<p class="warn">Risk disclaimer: last digits are random. This analyzer shows recent digit frequency only — it cannot predict the next digit or guarantee a win. Demo first, small stake, daily stop.</p>
+</section>
 <section id="contact" class="card contact"><h2>Say hello</h2>
 <p>Want to reach me? The fastest way is through the channels you already know me on.</p>
 <p class="clock">Muscat time right now: <span id="clock">—</span></p></section>

@@ -15,3 +15,21 @@ h1{font-size:clamp(56px,10vw,96px);margin:6px 0;line-height:1}
 .card h2{margin-top:0}.card p{color:#c6cdea}
 .now-list{color:#c6cdea;padding-left:20px}.clock{color:#f5c542!important;font-weight:600}
 footer{text-align:center;color:#7c86ad;padding:26px;font-size:14px}
+
+.analyzer label{display:block;margin:12px 0;color:#c6cdea}
+.analyzer select{width:100%;padding:12px;border-radius:12px;border:1px solid #39406b;background:#0b1020;color:#fff;margin-top:6px}
+.price{font-size:44px;font-weight:800;color:#35d07f;text-align:center;margin:18px 0 2px;font-variant-numeric:tabular-nums}
+.muted{color:#aab3d6;text-align:center}
+.start{width:100%;padding:16px;border:0;border-radius:14px;background:#35d07f;color:#062b18;font-weight:800;font-size:17px;margin:16px 0;cursor:pointer}
+.start.stop{background:#1c2447;color:#fff}
+.digits{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+.digit{background:#0b1020;border:1px solid #232b4d;border-radius:14px;padding:12px 6px;text-align:center}
+.digit b{font-size:24px;display:block}
+.digit span{color:#aab3d6;font-size:13px}
+.digit.hot{border-color:#35d07f}.digit.cold{border-color:#ff8a5c}
+.bar{height:6px;background:#232b4d;border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#f5c542}
+.signal{display:flex;align-items:center;justify-content:center;gap:18px;margin:20px 0}
+.circle{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#ec4899);display:grid;place-items:center;font-size:52px;font-weight:800;color:#fff;box-shadow:0 16px 44px rgba(139,92,246,.45)}
+.pill{padding:12px 20px;border-radius:999px;border:0;background:#14b8c4;color:#fff;font-weight:700;cursor:pointer}
+.warn{color:#f5c542!important;font-size:14px}
