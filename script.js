@@ -9,7 +9,7 @@ tick(); setInterval(tick,1000);
 (function(){
   const $=id=>document.getElementById(id);
   if(!$("toggle")) return;
-  let ws=null, running=false, ticks=[];
+  let ws=null, running=false, ticks=[], seq=0;
   const digitsEl=$("digits");
   function render(){
     const counts=Array(10).fill(0), missing=Array(10).fill(0);
@@ -48,7 +48,7 @@ tick(); setInterval(tick,1000);
         $("price").textContent=Number(q).toFixed(2);
       };
       if(m.history&&m.history.prices){m.history.prices.forEach(push);$("status").textContent="● Live data connected";}
-      if(m.tick){push(m.tick.quote);$("status").textContent="● Live data connected";window.__lastDigit=ticks[ticks.length-1];window.__tickCount=ticks.length;}
+      if(m.tick){push(m.tick.quote);$("status").textContent="● Live data connected";window.__lastDigit=ticks[ticks.length-1];seq++; window.__tickSeq=seq;}
       render();
     };
     ws.onerror=()=>{$("status").textContent="Connection error — press START again";};
@@ -163,9 +163,9 @@ tick(); setInterval(tick,1000);
     const cd=$("countdown").textContent;
     const digit=$("signalDigit").textContent;
     if(cd.startsWith("ENTER NOW")&&/^[0-9]$/.test(digit)&&!pending){
-      pending={digit:parseInt(digit,10),contract:$("contract").value,atTick:window.__tickCount||0};
+      pending={digit:parseInt(digit,10),contract:$("contract").value,atTick:window.__tickSeq||0};
     }
-    if(pending&&(window.__tickCount||0)>pending.atTick&&window.__lastDigit!==undefined){
+    if(pending&&(window.__tickSeq||0)>pending.atTick&&window.__lastDigit!==undefined){
       const hit=window.__lastDigit===pending.digit;
       const win=pending.contract==="Matches"?hit:!hit;
       total++; if(win)wins++;
