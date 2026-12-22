@@ -87,6 +87,7 @@ tick(); setInterval(tick,1000);
       if(m.authorize){
         authorized=true;
         const a=m.authorize;
+        $("accountId").value=a.loginid;
         $("accountInfo").textContent=`Connected: ${a.loginid} · ${a.is_virtual?"DEMO":"REAL"} · Balance ${a.balance} ${a.currency}`;
         $("buyBtn").disabled=false;
         tws.send(JSON.stringify({balance:1,subscribe:1}));
