@@ -76,38 +76,49 @@ tick(); setInterval(tick,1000);
   if(saved)$("apiToken").value=saved;
   $("connectApi").onclick=async()=>{
     const token=$("apiToken").value.trim();
-    if(!token){$("accountInfo").textContent="Paste your API token first";return;}
+    const appId=$("appId").value.trim();
+    let acct=$("accountId").value.trim();
+    if(!token||!appId){$("accountInfo").textContent="Paste App ID and API token first";return;}
     localStorage.setItem("deriv_token",token);
     $("accountInfo").textContent="Connecting…";
-    tws=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
-    tws.onopen=()=>tws.send(JSON.stringify({authorize:token}));
+    let url;
+    try{
+      if(!acct){
+        const ar=await fetch("https://api.derivws.com/trading/v1/options/accounts",{headers:{"Authorization":"Bearer "+token,"Deriv-App-ID":appId}});
+        const aj=await ar.json();
+        const list=(aj&&aj.data)||aj.accounts||[];
+        const demo=list.find(a=>a.is_virtual||a.account_type==="demo"||/^(DOT|VRTC)/.test(String(a.account_id||a.loginid||"")))||list[0];
+        if(!demo){$("accountInfo").textContent="Accounts error: "+JSON.stringify(aj).slice(0,220);return;}
+        acct=demo.account_id||demo.loginid||demo.id;
+        $("accountId").value=acct;
+      }
+      const r=await fetch(`https://api.derivws.com/trading/v1/options/accounts/${acct}/otp`,{method:"POST",headers:{"Authorization":"Bearer "+token,"Deriv-App-ID":appId}});
+      const j=await r.json();
+      if(!(j&&j.data&&j.data.url)){$("accountInfo").textContent="OTP error: "+JSON.stringify(j).slice(0,220);return;}
+      url=j.data.url;
+    }catch(err){$("accountInfo").textContent="Connection error: "+err.message;return;}
+    tws=new WebSocket(url);
+    tws.onopen=()=>{
+      authorized=true;
+      $("accountInfo").textContent="Connected: "+acct+" — verify DEMO in Deriv before buying";
+      $("buyBtn").disabled=false;
+      tws.send(JSON.stringify({balance:1,subscribe:1}));
+    };
     tws.onmessage=e=>{
       const m=JSON.parse(e.data);
-      if(m.error){$("accountInfo").textContent="Error: "+m.error.message;return;}
-      if(m.authorize){
-        authorized=true;
-        const a=m.authorize;
-        $("accountId").value=a.loginid;
-        $("accountInfo").textContent=`Connected: ${a.loginid} · ${a.is_virtual?"DEMO":"REAL"} · Balance ${a.balance} ${a.currency}`;
-        $("buyBtn").disabled=false;
-        tws.send(JSON.stringify({balance:1,subscribe:1}));
-      }
-      if(m.balance&&authorized){
-        $("accountInfo").textContent=$("accountInfo").textContent.replace(/Balance .*$/,"Balance "+m.balance.balance+" "+m.balance.currency);
-      }
-      if(m.buy){
-        $("tradeResult").textContent=`Bought: contract ${m.buy.contract_id} · cost ${m.buy.buy_price} · payout ${m.buy.payout}`;
-      }
+      if(m.error){$("tradeResult").textContent="Error: "+m.error.message;return;}
+      if(m.balance)$("accountInfo").textContent="Connected: "+acct+" · Balance "+m.balance.balance+" "+m.balance.currency;
+      if(m.buy)$("tradeResult").textContent=`Bought: contract ${m.buy.contract_id} · cost ${m.buy.buy_price} · payout ${m.buy.payout}`;
     };
     tws.onerror=()=>{$("accountInfo").textContent="Connection error";};
   };
   $("buyBtn").onclick=()=>{
     if(!authorized||!tws)return;
     const digit=$("signalDigit").textContent;
-    if(!/^[0-9]$/.test(digit)){$("tradeResult").textContent="Press START ANALYSIS first to get a ticket digit";return;}
+    if(!/^[0-9]$/.test(digit)){$("tradeResult").textContent="Wait for live analysis ticket digit first";return;}
     const contract=$("contract").value;
     const stake=parseFloat($("stake").value), dur=parseInt($("ticksDur").value,10);
-    if(!confirm(`Buy ${contract} digit ${digit}, stake $${stake}, ${dur} tick(s)? Check demo/real account first.`))return;
+    if(!confirm(`Buy ${contract} digit ${digit}, stake $${stake}, ${dur} tick(s)? Check demo account first.`))return;
     tws.send(JSON.stringify({buy:1,price:stake,parameters:{
       amount:stake,basis:"stake",
       contract_type:contract==="Matches"?"DIGITMATCH":"DIGITDIFF",
