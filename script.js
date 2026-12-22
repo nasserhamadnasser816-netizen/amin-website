@@ -43,9 +43,9 @@ tick(); setInterval(tick,1000);
     ws.onmessage=e=>{
       const m=JSON.parse(e.data);
       const push=q=>{
-        const s=String(q); const last=parseInt(s.replace(/[^0-9]/g,"").slice(-1),10);
+        const s=Number(q).toFixed(2); const last=parseInt(s.slice(-1),10);
         if(!isNaN(last)){ticks.push(last); if(ticks.length>1000)ticks.shift();}
-        $("price").textContent=q;
+        $("price").textContent=Number(q).toFixed(2);
       };
       if(m.history&&m.history.prices){m.history.prices.forEach(push);$("status").textContent="● Live data connected";}
       if(m.tick){push(m.tick.quote);$("status").textContent="● Live data connected";window.__lastDigit=ticks[ticks.length-1];window.__tickCount=ticks.length;}
