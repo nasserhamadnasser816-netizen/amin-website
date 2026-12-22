@@ -21,7 +21,7 @@ tick(); setInterval(tick,1000);
       const pct=(c/total*100).toFixed(1);
       return `<div class="digit ${dgt===hot?'hot':dgt===cold?'cold':''}"><b>${dgt}</b><span>${pct}% · missing ${missing[dgt]}</span><div class="bar"><i style="width:${Math.min(pct*4,100)}%"></i></div></div>`;
     }).join("");
-    if(ticks.length>=30){
+    if(ticks.length>=15){
       const contract=$("contract").value;
       // Matches ticket: longest-missing digit. Differs ticket: avoid most frequent digit.
       const pick=contract==="Matches"?missing.indexOf(Math.max(...missing)):hot;
@@ -127,4 +127,22 @@ tick(); setInterval(tick,1000);
     }}));
     $("tradeResult").textContent="Sending buy…";
   };
+})();
+
+// ---- 10-second entry countdown (like the video) ----
+(function(){
+  const el=document.getElementById("countdown");
+  if(!el)return;
+  let n=10;
+  setInterval(()=>{
+    const digit=document.getElementById("signalDigit").textContent;
+    if(!/^[0-9]$/.test(digit)){el.textContent="Collecting ticks…";return;}
+    if(n>0){el.textContent="Enter in "+n+"s";el.classList.remove("enter");n--;}
+    else{
+      el.textContent="ENTER NOW — digit "+digit;
+      el.classList.add("enter");
+      if(navigator.vibrate)navigator.vibrate(200);
+      n=10;
+    }
+  },1000);
 })();

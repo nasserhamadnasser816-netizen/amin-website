@@ -23,11 +23,11 @@
 <select id="contract"><option>Matches</option><option>Differs</option></select></label>
 <label>Volatility
 <select id="symbol">
-<option value="1HZ10V">Volatility 10 Index</option>
-<option value="1HZ25V">Volatility 25 Index</option>
-<option value="1HZ50V">Volatility 50 Index</option>
-<option value="1HZ75V">Volatility 75 Index</option>
-<option value="1HZ100V" selected>Volatility 100 Index</option>
+<option value="1HZ10V">Volatility 10 (1s) Index</option>
+<option value="1HZ25V">Volatility 25 (1s) Index</option>
+<option value="1HZ50V">Volatility 50 (1s) Index</option>
+<option value="1HZ75V">Volatility 75 (1s) Index</option>
+<option value="1HZ100V" selected>Volatility 100 (1s) Index</option>
 </select></label>
 <div class="price" id="price">—</div>
 <div class="muted" id="status">Live data connection</div>
@@ -38,7 +38,7 @@
 <div class="circle" id="signalDigit">–</div>
 <button class="pill" id="differsBtn">Differs</button>
 </div>
-<p id="signalText">Press START ANALYSIS. The tool collects live ticks, counts digits 0–9, and shows the ticket digit.</p>
+<div class="countdown" id="countdown">–</div><p id="signalText">Press START ANALYSIS. The tool collects live ticks, counts digits 0–9, and shows the ticket digit.</p>
 <p class="muted" id="trend">Trend: — · Signal strength: —</p>
 
 <div class="api-box">
@@ -60,4 +60,4 @@
 <p class="clock">Muscat time right now: <span id="clock">—</span></p></section>
 </main>
 <footer><p>© <span id="year"></span> Amin. Built by Amin, with a little help from Yg 😎</p></footer>
-<script src="script.js?v=5"></script></body></html>
+<script src="script.js?v=6"></script></body></html>

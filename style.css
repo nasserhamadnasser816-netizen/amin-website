@@ -44,3 +44,7 @@ footer{text-align:center;color:#7c86ad;padding:26px;font-size:14px}
 .circle{flex:0 0 110px;aspect-ratio:1}
 .signal{flex-wrap:wrap}
 .api-box input{margin-bottom:10px}
+
+.countdown{text-align:center;font-size:34px;font-weight:800;color:#f5c542;font-variant-numeric:tabular-nums}
+.countdown.enter{color:#35d07f;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
