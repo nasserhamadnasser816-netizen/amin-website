@@ -48,3 +48,11 @@ footer{text-align:center;color:#7c86ad;padding:26px;font-size:14px}
 .countdown{text-align:center;font-size:34px;font-weight:800;color:#f5c542;font-variant-numeric:tabular-nums}
 .countdown.enter{color:#35d07f;animation:pulse .5s infinite alternate}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stats-grid div{background:#101736;border:1px solid #232b4d;border-radius:14px;padding:14px 6px;text-align:center}
+.stats-grid b{font-size:26px;display:block;color:#f5c542}
+.stats-grid span{color:#aab3d6;font-size:13px}
+.history{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.history i{font-style:normal;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.history .w{background:#0f3d26;color:#35d07f}.history .l{background:#3d1420;color:#ff7a93}

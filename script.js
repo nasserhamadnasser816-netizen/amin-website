@@ -48,7 +48,7 @@ tick(); setInterval(tick,1000);
         $("price").textContent=q;
       };
       if(m.history&&m.history.prices){m.history.prices.forEach(push);$("status").textContent="● Live data connected";}
-      if(m.tick){push(m.tick.quote);$("status").textContent="● Live data connected";}
+      if(m.tick){push(m.tick.quote);$("status").textContent="● Live data connected";window.__lastDigit=ticks[ticks.length-1];window.__tickCount=ticks.length;}
       render();
     };
     ws.onerror=()=>{$("status").textContent="Connection error — press START again";};
@@ -145,4 +145,38 @@ tick(); setInterval(tick,1000);
       n=10;
     }
   },1000);
+})();
+
+// ---- Professional win-rate paper tester ----
+(function(){
+  const $=id=>document.getElementById(id);
+  if(!$("statsBox"))return;
+  let total=0,wins=0,streak=0,pending=null,lastTick=-1;
+  function show(){
+    $("stTotal").textContent=total;
+    $("stWins").textContent=wins;
+    $("stRate").textContent=total?Math.round(wins/total*100)+"%":"–";
+    $("stStreak").textContent=(streak>0?"W":"L")+Math.abs(streak);
+  }
+  $("stReset").onclick=()=>{total=wins=streak=0;pending=null;$("stHistory").innerHTML="";show();};
+  setInterval(()=>{
+    const cd=$("countdown").textContent;
+    const digit=$("signalDigit").textContent;
+    if(cd.startsWith("ENTER NOW")&&/^[0-9]$/.test(digit)&&!pending){
+      pending={digit:parseInt(digit,10),contract:$("contract").value,atTick:window.__tickCount||0};
+    }
+    if(pending&&(window.__tickCount||0)>pending.atTick&&window.__lastDigit!==undefined){
+      const hit=window.__lastDigit===pending.digit;
+      const win=pending.contract==="Matches"?hit:!hit;
+      total++; if(win)wins++;
+      streak=win?(streak>0?streak+1:1):(streak<0?streak-1:-1);
+      const tag=document.createElement("i");
+      tag.className=win?"w":"l";
+      tag.textContent=(win?"WIN ":"LOSS ")+pending.contract+" "+pending.digit+"→"+window.__lastDigit;
+      $("stHistory").prepend(tag);
+      while($("stHistory").children.length>20)$("stHistory").lastChild.remove();
+      pending=null; show();
+    }
+  },300);
+  show();
 })();

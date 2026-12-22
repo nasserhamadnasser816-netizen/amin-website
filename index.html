@@ -41,6 +41,20 @@
 <div class="countdown" id="countdown">–</div><p id="signalText">Press START ANALYSIS. The tool collects live ticks, counts digits 0–9, and shows the ticket digit.</p>
 <p class="muted" id="trend">Trend: — · Signal strength: —</p>
 
+
+<div class="api-box" id="statsBox">
+<h3>Signal Win Rate — live paper test</h3>
+<p class="muted">Every ENTER NOW pick is tested against the next tick automatically. No stake, just proof.</p>
+<div class="stats-grid">
+<div><b id="stTotal">0</b><span>Signals</span></div>
+<div><b id="stWins">0</b><span>Wins</span></div>
+<div><b id="stRate">–</b><span>Win rate</span></div>
+<div><b id="stStreak">0</b><span>Streak</span></div>
+</div>
+<p class="muted" id="stExpected">Expected by chance: Matches ~10% · Differs ~90%</p>
+<div id="stHistory" class="history"></div>
+<button id="stReset" class="pill">Reset stats</button>
+</div>
 <div class="api-box">
 <h3>Connect Deriv API</h3>
 <p class="muted">Paste your Deriv API token here. It stays in YOUR browser only — never sent to Yg or GitHub. Use a token with Trade scope only, demo account first.</p>
@@ -60,4 +74,4 @@
 <p class="clock">Muscat time right now: <span id="clock">—</span></p></section>
 </main>
 <footer><p>© <span id="year"></span> Amin. Built by Amin, with a little help from Yg 😎</p></footer>
-<script src="script.js?v=6"></script></body></html>
+<script src="script.js?v=7"></script></body></html>
