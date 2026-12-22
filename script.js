@@ -36,10 +36,9 @@ tick(); setInterval(tick,1000);
     const sym=$("symbol").value;
     ticks=[]; render();
     $("status").textContent="Connecting to live Deriv ticks…";
-    ws=new WebSocket("wss://ws.derivws.com/websockets/v3?app_id=1089");
+    ws=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
     ws.onopen=()=>{
-      ws.send(JSON.stringify({ticks_history:sym,count:500,end:"latest",style:"ticks"}));
-      ws.send(JSON.stringify({ticks:sym,subscribe:1}));
+      ws.send(JSON.stringify({ticks:sym,subscribe:1,req_id:2}));
     };
     ws.onmessage=e=>{
       const m=JSON.parse(e.data);
@@ -75,12 +74,12 @@ tick(); setInterval(tick,1000);
   let tws=null, authorized=false;
   const saved=localStorage.getItem("deriv_token");
   if(saved)$("apiToken").value=saved;
-  $("connectApi").onclick=()=>{
+  $("connectApi").onclick=async()=>{
     const token=$("apiToken").value.trim();
     if(!token){$("accountInfo").textContent="Paste your API token first";return;}
     localStorage.setItem("deriv_token",token);
     $("accountInfo").textContent="Connecting…";
-    tws=new WebSocket("wss://ws.derivws.com/websockets/v3?app_id=1089");
+    tws=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
     tws.onopen=()=>tws.send(JSON.stringify({authorize:token}));
     tws.onmessage=e=>{
       const m=JSON.parse(e.data);

@@ -37,3 +37,10 @@ footer{text-align:center;color:#7c86ad;padding:26px;font-size:14px}
 .api-box{margin-top:22px;padding:18px;border:1px solid #39406b;border-radius:16px;background:#0b1020}
 .api-box input{width:100%;padding:12px;border-radius:12px;border:1px solid #39406b;background:#101736;color:#fff;margin-top:6px;box-sizing:border-box}
 #buyBtn:disabled{opacity:.45;cursor:not-allowed}
+
+.card{overflow:hidden;box-sizing:border-box}
+.digits{grid-template-columns:repeat(5,minmax(0,1fr))}
+.digit{min-width:0;overflow-wrap:anywhere}
+.circle{flex:0 0 110px;aspect-ratio:1}
+.signal{flex-wrap:wrap}
+.api-box input{margin-bottom:10px}
