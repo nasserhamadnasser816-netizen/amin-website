@@ -67,3 +67,53 @@ tick(); setInterval(tick,1000);
   $("differsBtn").onclick=()=>{$("contract").value="Differs";render();};
   render();
 })();
+
+// ---- Deriv API connect + buy (token stays in browser) ----
+(function(){
+  const $=id=>document.getElementById(id);
+  if(!$("connectApi"))return;
+  let tws=null, authorized=false;
+  const saved=localStorage.getItem("deriv_token");
+  if(saved)$("apiToken").value=saved;
+  $("connectApi").onclick=()=>{
+    const token=$("apiToken").value.trim();
+    if(!token){$("accountInfo").textContent="Paste your API token first";return;}
+    localStorage.setItem("deriv_token",token);
+    $("accountInfo").textContent="Connecting…";
+    tws=new WebSocket("wss://ws.derivws.com/websockets/v3?app_id=1089");
+    tws.onopen=()=>tws.send(JSON.stringify({authorize:token}));
+    tws.onmessage=e=>{
+      const m=JSON.parse(e.data);
+      if(m.error){$("accountInfo").textContent="Error: "+m.error.message;return;}
+      if(m.authorize){
+        authorized=true;
+        const a=m.authorize;
+        $("accountInfo").textContent=`Connected: ${a.loginid} · ${a.is_virtual?"DEMO":"REAL"} · Balance ${a.balance} ${a.currency}`;
+        $("buyBtn").disabled=false;
+        tws.send(JSON.stringify({balance:1,subscribe:1}));
+      }
+      if(m.balance&&authorized){
+        $("accountInfo").textContent=$("accountInfo").textContent.replace(/Balance .*$/,"Balance "+m.balance.balance+" "+m.balance.currency);
+      }
+      if(m.buy){
+        $("tradeResult").textContent=`Bought: contract ${m.buy.contract_id} · cost ${m.buy.buy_price} · payout ${m.buy.payout}`;
+      }
+    };
+    tws.onerror=()=>{$("accountInfo").textContent="Connection error";};
+  };
+  $("buyBtn").onclick=()=>{
+    if(!authorized||!tws)return;
+    const digit=$("signalDigit").textContent;
+    if(!/^[0-9]$/.test(digit)){$("tradeResult").textContent="Press START ANALYSIS first to get a ticket digit";return;}
+    const contract=$("contract").value;
+    const stake=parseFloat($("stake").value), dur=parseInt($("ticksDur").value,10);
+    if(!confirm(`Buy ${contract} digit ${digit}, stake $${stake}, ${dur} tick(s)? Check demo/real account first.`))return;
+    tws.send(JSON.stringify({buy:1,price:stake,parameters:{
+      amount:stake,basis:"stake",
+      contract_type:contract==="Matches"?"DIGITMATCH":"DIGITDIFF",
+      currency:"USD",duration:dur,duration_unit:"t",
+      symbol:$("symbol").value,barrier:digit
+    }}));
+    $("tradeResult").textContent="Sending buy…";
+  };
+})();

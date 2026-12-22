@@ -33,3 +33,7 @@ footer{text-align:center;color:#7c86ad;padding:26px;font-size:14px}
 .circle{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#ec4899);display:grid;place-items:center;font-size:52px;font-weight:800;color:#fff;box-shadow:0 16px 44px rgba(139,92,246,.45)}
 .pill{padding:12px 20px;border-radius:999px;border:0;background:#14b8c4;color:#fff;font-weight:700;cursor:pointer}
 .warn{color:#f5c542!important;font-size:14px}
+
+.api-box{margin-top:22px;padding:18px;border:1px solid #39406b;border-radius:16px;background:#0b1020}
+.api-box input{width:100%;padding:12px;border-radius:12px;border:1px solid #39406b;background:#101736;color:#fff;margin-top:6px;box-sizing:border-box}
+#buyBtn:disabled{opacity:.45;cursor:not-allowed}

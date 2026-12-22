@@ -40,6 +40,19 @@
 </div>
 <p id="signalText">Press START ANALYSIS. The tool collects live ticks, counts digits 0–9, and shows the ticket digit.</p>
 <p class="muted" id="trend">Trend: — · Signal strength: —</p>
+
+<div class="api-box">
+<h3>Connect Deriv API</h3>
+<p class="muted">Paste your Deriv API token here. It stays in YOUR browser only — never sent to Yg or GitHub. Use a token with Trade scope only, demo account first.</p>
+<input id="apiToken" type="password" placeholder="Deriv API token" autocomplete="off">
+<button id="connectApi" class="start">CONNECT API</button>
+<p id="accountInfo" class="muted">Not connected</p>
+<label>Stake (USD)<input id="stake" type="number" value="1" min="0.35" step="0.01"></label>
+<label>Ticks<input id="ticksDur" type="number" value="1" min="1" max="10"></label>
+<button id="buyBtn" class="start" disabled>BUY TICKET DIGIT</button>
+<p id="tradeResult" class="muted"></p>
+<p class="warn">Real money risk: a Matches ticket wins ~10%, Differs ~90% with tiny payout. Check digit, stake, and account (demo/real) before every buy. No martingale.</p>
+</div>
 <p class="warn">Risk disclaimer: last digits are random. This analyzer shows recent digit frequency only — it cannot predict the next digit or guarantee a win. Demo first, small stake, daily stop.</p>
 </section>
 <section id="contact" class="card contact"><h2>Say hello</h2>
