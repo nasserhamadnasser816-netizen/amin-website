@@ -25,7 +25,7 @@ tick(); setInterval(tick,1000);
       const contract=$("contract").value;
       // Matches ticket: longest-missing digit. Differs ticket: avoid most frequent digit.
       const pick=contract==="Matches"?missing.indexOf(Math.max(...missing)):hot;
-      $("signalDigit").textContent=pick;
+      $("signalDigit").textContent=pick; window.__pickMissing=missing[pick];
       $("signalText").textContent=contract==="Matches"
         ? `Ticket: MATCHES digit ${pick} — missing ${missing[pick]} ticks, appeared ${counts[pick]} times in last ${ticks.length}. Random, not a guarantee.`
         : `Ticket: DIFFERS digit ${pick} — most frequent lately (${counts[pick]} of ${ticks.length}), so next tick differing is the ~90% side. One loss still wipes many wins.`;
@@ -151,24 +151,29 @@ tick(); setInterval(tick,1000);
 (function(){
   const $=id=>document.getElementById(id);
   if(!$("statsBox"))return;
-  let total=0,wins=0,streak=0,pending=null,lastTick=-1;
+  let total=0,wins=0,streak=0,pending=null,lastTick=-1,rTotal=0,rWins=0,lastContract=null;
   function show(){
     $("stTotal").textContent=total;
     $("stWins").textContent=wins;
     $("stRate").textContent=total?Math.round(wins/total*100)+"%":"–";
     $("stStreak").textContent=(streak>0?"W":"L")+Math.abs(streak);
+    $("ruleStats").textContent=`Your rule (Matches, missing 35+): ${rTotal} signals · ${rWins} wins · ${rTotal?Math.round(rWins/rTotal*100)+"%":"–"}`;
   }
-  $("stReset").onclick=()=>{total=wins=streak=0;pending=null;$("stHistory").innerHTML="";show();};
+  $("stReset").onclick=()=>{total=wins=streak=rTotal=rWins=0;pending=null;$("stHistory").innerHTML="";show();};
   setInterval(()=>{
+    const cur=$("contract").value;
+    if(lastContract&&cur!==lastContract){total=wins=streak=rTotal=rWins=0;pending=null;$("stHistory").innerHTML="";show();}
+    lastContract=cur;
     const cd=$("countdown").textContent;
     const digit=$("signalDigit").textContent;
     if(cd.startsWith("ENTER NOW")&&/^[0-9]$/.test(digit)&&!pending){
-      pending={digit:parseInt(digit,10),contract:$("contract").value,atTick:window.__tickSeq||0};
+      pending={digit:parseInt(digit,10),contract:$("contract").value,atTick:window.__tickSeq||0,missing:window.__pickMissing||0};
     }
     if(pending&&(window.__tickSeq||0)>pending.atTick&&window.__lastDigit!==undefined){
       const hit=window.__lastDigit===pending.digit;
       const win=pending.contract==="Matches"?hit:!hit;
       total++; if(win)wins++;
+      if(pending.contract==="Matches"&&pending.missing>=35){rTotal++; if(win)rWins++;}
       streak=win?(streak>0?streak+1:1):(streak<0?streak-1:-1);
       const tag=document.createElement("i");
       tag.className=win?"w":"l";
