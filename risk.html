@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amin Risk Calculator</title>
+<style>body{margin:0;font-family:system-ui;background:#0b1020;color:#fff;padding:18px}.card{max-width:560px;margin:auto;background:#151b33;border:1px solid #2b3560;border-radius:20px;padding:22px}h1{color:#f5c542;font-size:28px}label{display:block;margin:14px 0 6px;color:#cbd5e1}input,select{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #334;background:#0b1020;color:#fff;font-size:18px}button{width:100%;padding:16px;border:0;border-radius:14px;background:#22c55e;color:#fff;font-size:20px;font-weight:800;margin-top:18px}.out{margin-top:18px;background:#0b1020;border-radius:14px;padding:16px;line-height:1.7;font-size:18px}.big{font-size:42px;color:#f5c542;font-weight:900}.warn{color:#fca5a5}.small{color:#94a3b8;font-size:14px}</style></head>
+<body><div class="card"><h1>Amin Risk Calculator</h1>
+<label>Market</label><select id="market">
+<option value="US30">US30 - $1 per point / 1 lot</option>
+<option value="NAS100">NAS100 - $1 per point / 1 lot</option>
+<option value="US500">US500 - $1 per point / 1 lot</option>
+<option value="XAUUSD">XAUUSD Gold - $10 per pip (0.10) / 1 lot</option>
+<option value="EURUSD">EURUSD - $10 per pip / 1 lot</option>
+<option value="GBPUSD">GBPUSD - $10 per pip / 1 lot</option>
+<option value="AUDUSD">AUDUSD - $10 per pip / 1 lot</option>
+<option value="USDJPY">USDJPY - ~$6.50 per pip / 1 lot</option>
+<option value="BTCUSD">BTCUSD - $1 per $1 move / 1 lot</option>
+</select>
+<label>Account balance ($)</label><input id="bal" type="number" value="300">
+<label>Risk %</label><input id="risk" type="number" value="1" step="0.1">
+<label>Direction</label><select id="dir"><option>BUY</option><option>SELL</option></select>
+<label>Entry price</label><input id="entry" type="number" step="any" placeholder="50291.6">
+<label>Stop Loss price</label><input id="sl" type="number" step="any" placeholder="50331.6">
+<label>OR Stop Loss distance (points/pips)</label><input id="sldist" type="number" step="any" placeholder="40">
+<label>Reward : Risk (TP)</label><input id="rr" type="number" value="2" step="0.1">
+<button onclick="calc()">CALCULATE LOT SIZE</button>
+<div class="out" id="out">Fill entry + SL, tap calculate.</div>
+<p class="small">Exness-style estimates. Check symbol specification in MT5 before trading. This calculator does not place trades.</p>
+</div>
+<script>
+const M={US30:{v:1,u:'points',d:1},NAS100:{v:1,u:'points',d:1},US500:{v:1,u:'points',d:1},XAUUSD:{v:10,u:'pips',d:0.1},EURUSD:{v:10,u:'pips',d:0.0001},GBPUSD:{v:10,u:'pips',d:0.0001},AUDUSD:{v:10,u:'pips',d:0.0001},USDJPY:{v:6.5,u:'pips',d:0.01},BTCUSD:{v:1,u:'dollars',d:1}};
+function calc(){
+ const m=M[market.value],b=+bal.value,r=+risk.value,e=+entry.value,s=+sl.value;let dist=+sldist.value;
+ if(e&&s)dist=Math.abs(e-s)/m.d;
+ if(!b||!r||!dist){out.innerHTML='Enter balance, risk %, and SL price or SL distance.';return}
+ const riskUsd=b*r/100;let lot=Math.floor((riskUsd/(dist*m.v))*100)/100;
+ const R=+rr.value||2;let tp='';
+ if(e){const tpPrice=dir.value=='BUY'?e+dist*m.d*R:e-dist*m.d*R;tp='<br>TP price (1:'+R+'): <b>'+tpPrice.toFixed(2)+'</b>'}
+ out.innerHTML='Risk money: <b>$'+riskUsd.toFixed(2)+'</b><br>SL distance: <b>'+dist.toFixed(1)+' '+m.u+'</b><br>USE LOT SIZE<div class="big">'+lot.toFixed(2)+'</div>Profit at TP: <b>$'+(riskUsd*R).toFixed(2)+'</b>'+tp+(r>=5?'<br><span class="warn">5%+ risk is aggressive.</span>':'')+(lot<0.01?'<br><span class="warn">Lot below 0.01 minimum.</span>':'');
+}
+</script></body></html>
