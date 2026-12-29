@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020"><title>Amin Pocket Signals</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#eef2ff}
+.wrap{max-width:560px;margin:auto;padding:14px}.gold{color:#f5c542}.card{background:#151c33;border:1px solid #26335c;border-radius:16px;padding:14px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}button{flex:1;padding:11px;border-radius:12px;border:1px solid #33457a;background:#1b2547;color:#fff;font-weight:700}
+button.on{background:#f5c542;color:#111}#signal{font-size:44px;font-weight:900;text-align:center}.call{color:#2ee66b}.put{color:#ff5252}.wait{color:#f5c542}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv{background:#0e1530;border-radius:12px;padding:10px}.kv b{display:block;font-size:18px}.kv span{color:#93a4d4;font-size:12px}
+small{color:#93a4d4}li{margin:6px 0}canvas{width:100%;height:240px;background:#0e1530;border-radius:12px}</style></head>
+<body><div class="wrap"><h1>😎 Amin <span class="gold">Pocket Signals</span></h1>
+<small>Pocket Option style • price action + EMA + Bollinger + Fractal + RSI • signal only, you tap in Pocket Option</small>
+<div class="card"><div class="row" id="pairs"></div><div class="row" style="margin-top:8px" id="tfs"></div>
+<div id="signal" class="wait">LOADING…</div><div id="why" style="text-align:center"></div><canvas id="chart" width="1000" height="480"></canvas></div>
+<div class="card"><div class="grid" id="levels"></div></div>
+<div class="card"><b>Indicators — exact reasons</b><ul id="checks"></ul></div>
+<div class="card"><b>⚠️ Pocket Option truth</b><br><small>Binary options: payout usually 80-92%, you need about 54%+ win rate just to break even. OTC pairs are broker-made prices, not real market — signals weaker there. Use real pairs, demo first, fixed small stake, stop after 3 losses, no martingale. No signal guarantees win.</small></div>
+</div><script>
+const P={EURUSD:'frxEURUSD',GBPUSD:'frxGBPUSD',USDJPY:'frxUSDJPY',AUDUSD:'frxAUDUSD',USDCAD:'frxUSDCAD',EURGBP:'frxEURGBP',XAUUSD:'frxXAUUSD',BTCUSD:'cryBTCUSD'};
+let pair='EURUSD',tf=60,timer;const $=id=>document.getElementById(id);
+function btns(el,items,cur,fn){el.innerHTML='';items.forEach(([k,l])=>{let b=document.createElement('button');b.textContent=l;if(k==cur)b.className='on';b.onclick=()=>fn(k);el.appendChild(b)})}
+function render(){btns($('pairs'),Object.keys(P).map(k=>[k,k]),pair,k=>{pair=k;render();load()});
+btns($('tfs'),[[60,'1m expiry'],[180,'3m expiry'],[300,'5m expiry']],tf,k=>{tf=k;render();load()})}
+function candles(){return new Promise((res,rej)=>{let ws=new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public');
+ws.onopen=()=>ws.send(JSON.stringify({ticks_history:P[pair],style:'candles',granularity:tf,count:160,end:'latest'}));
+ws.onmessage=e=>{let d=JSON.parse(e.data);ws.close();d.candles?res(d.candles):rej('no data')};ws.onerror=()=>rej('connection');setTimeout(()=>rej('timeout'),9000)})}
+function ema(c,n){let k=2/(n+1),e=c[0].close;for(let v of c)e=v.close*k+e*(1-k);return e}
+function rsi(c,n){let g=0,l=0;for(let i=c.length-n;i<c.length;i++){let d=c[i].close-c[i-1].close;if(d>0)g+=d;else l-=d}return l==0?100:100-100/(1+g/l)}
+async function load(){try{let c=await candles(),closed=c.slice(0,-1),last=closed[closed.length-1],prev=closed[closed.length-2],price=c[c.length-1].close;
+let e9=ema(closed,9),e21=ema(closed,21),r=rsi(closed,14);
+let mid=closed.slice(-20).reduce((a,v)=>a+v.close,0)/20;
+let sd=Math.sqrt(closed.slice(-20).reduce((a,v)=>a+(v.close-mid)**2,0)/20),bbU=mid+2*sd,bbL=mid-2*sd;
+let hi=Math.max(...closed.slice(-30).map(v=>v.high)),lo=Math.min(...closed.slice(-30).map(v=>v.low));
+let engB=last.close>last.open&&prev.close<prev.open&&last.close>=prev.open,engS=last.close<last.open&&prev.close>prev.open&&last.close<=prev.open;
+let score=0,reasons=[];
+if(e9>e21){score+=2;reasons.push('EMA9 above EMA21 = uptrend +2')}else{score-=2;reasons.push('EMA9 below EMA21 = downtrend -2')}
+if(price>e9){score+=1;reasons.push('Price above EMA9 +1')}else{score-=1;reasons.push('Price below EMA9 -1')}
+if(r>70){score-=2;reasons.push('RSI '+r.toFixed(0)+' overbought, reversal risk -2')}else if(r<30){score+=2;reasons.push('RSI '+r.toFixed(0)+' oversold, bounce chance +2')}
+else reasons.push('RSI '+r.toFixed(0)+' neutral 0');
+if(price>=bbU){score-=2;reasons.push('Price at Bollinger upper band, stretched -2')}else if(price<=bbL){score+=2;reasons.push('Price at Bollinger lower band, stretched +2')}
+else reasons.push('Price inside Bollinger bands 0');
+if(engB){score+=2;reasons.push('Bullish engulfing candle +2')}if(engS){score-=2;reasons.push('Bearish engulfing candle -2')}
+if(last.high>=hi&&last.close<last.open){score-=1;reasons.push('Fractal/resistance rejection -1')}
+if(last.low<=lo&&last.close>last.open){score+=1;reasons.push('Fractal/support rejection +1')}
+let sig=score>=4?'CALL':score<=-4?'PUT':'WAIT';
+let conf=sig=='WAIT'?Math.abs(score)*10:Math.min(92,55+Math.abs(score)*5);
+let el=$('signal');el.textContent=sig=='WAIT'?'⏳ WAIT':sig=='CALL'?'🟢 CALL ↑':'🔴 PUT ↓';el.className=sig.toLowerCase();
+$('why').textContent=sig=='WAIT'?'Indicators disagree (score '+score+'). No strong signal, do not enter.':
+'Strong signal score '+score+', confidence '+conf+'%, expiry '+(tf/60)+' minute. Enter only at candle open, demo first.';
+let dec=pair.includes('JPY')?3:pair=='XAUUSD'||pair=='BTCUSD'?2:5,f=v=>v.toFixed(dec);
+$('levels').innerHTML=[['Price',f(price)],['Score',score+' / ±9'],['EMA9',f(e9)],['EMA21',f(e21)],['RSI14',r.toFixed(0)],['Bollinger upper',f(bbU)],['Bollinger lower',f(bbL)],['Expiry',(tf/60)+' min']]
+.map(x=>'<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
+$('checks').innerHTML=reasons.map(x=>'<li>'+x+'</li>').join('')+'<li>Rule: CALL only score +4 or more, PUT only -4 or less. Between = WAIT.</li>';
+draw(c,e9,e21,bbU,bbL);
+}catch(e){$('signal').textContent='⏳ WAIT';$('why').textContent='Live data problem, retrying…'}
+clearTimeout(timer);timer=setTimeout(load,20000)}
+function draw(c,e9,e21,bu,bl){let x=$('chart').getContext('2d'),W=1000,H=480;c=c.slice(-50);
+let mn=Math.min(...c.map(v=>v.low),bl),mx=Math.max(...c.map(v=>v.high),bu),pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
+let Y=v=>H-(v-mn)/(mx-mn)*H;x.clearRect(0,0,W,H);
+[[bu,'#f5c542','BB upper'],[bl,'#f5c542','BB lower'],[e9,'#2ee66b','EMA9'],[e21,'#ff5252','EMA21']].forEach(([v,col,t])=>{x.strokeStyle=col;x.setLineDash([8,6]);x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke();x.setLineDash([]);x.fillStyle=col;x.font='bold 20px sans-serif';x.fillText(t,10,Y(v)-6)});
+let w=W/c.length;c.forEach((v,i)=>{x.strokeStyle=x.fillStyle=v.close>=v.open?'#2f7bff':'#ff4040';
+x.beginPath();x.moveTo(i*w+w/2,Y(v.high));x.lineTo(i*w+w/2,Y(v.low));x.stroke();
+x.fillRect(i*w+2,Y(Math.max(v.open,v.close)),w-4,Math.max(3,Math.abs(Y(v.open)-Y(v.close))))})}
+render();load();
+</script></body></html>
