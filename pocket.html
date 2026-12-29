@@ -99,7 +99,9 @@ let sig=$('signal').textContent;
 $('wizTitle').textContent=sig.includes('CALL')?'BUY / CALL ↑':sig.includes('PUT')?'SELL / PUT ↓':'NO EDGE — SKIP';
 $('wizTitle').style.background=sig.includes('CALL')?'#22c55e':sig.includes('PUT')?'#dc2626':'#f5c542';
 b.innerHTML='<b>✅ Your Signal Is Ready!</b><p>💱 Currency pair: <b>'+wizPair+'</b></p><p>⏱ Expiration: <b>'+(wizExp<60?'S'+wizExp:'M'+(wizExp/60))+'</b></p><p>'+$('why').textContent+'</p>';
-b.appendChild(wizBtn('🚀 New Signal',()=>{$('wizTitle').style.background='#22c55e';wizStep1()}))}
+b.appendChild(wizBtn('↻ Same pair — New Signal',wizAnalyze));
+b.appendChild(wizBtn('Change expiry',wizStep4));
+b.appendChild(wizBtn('Change pair',wizStep1))}
 wizStep1();
 render();load();
 </script></body></html>
