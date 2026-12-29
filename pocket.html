@@ -15,7 +15,7 @@ small{color:#93a4d4}li{margin:6px 0}canvas{width:100%;height:240px;background:#0
 <small>Pocket Option style • price action + EMA + Bollinger + Fractal + RSI • signal only, you tap in Pocket Option</small>
 
 <div class="card" id="wiz" style="background:#07130b;border-color:#16a34a">
-<div style="text-align:center;font-size:64px">🤖</div>
+<div style="text-align:center;font-weight:900;letter-spacing:3px;color:#22c55e">AMIN TERMINAL</div><div style="text-align:center"><small>PROFESSIONAL SIGNAL ENGINE • EMA • RSI • BOLLINGER • FRACTAL • PRICE ACTION</small></div>
 <div style="text-align:center;font-weight:900;font-size:26px;background:#22c55e;color:#000;border-radius:10px;padding:8px" id="wizTitle">SELECT AN ASSET BY CATEGORY</div>
 <div id="wizBody" style="margin-top:12px"></div></div>
 <div class="card"><div class="row" id="pairs"></div><div class="row" style="margin-top:8px" id="tfs"></div>
@@ -50,15 +50,15 @@ else reasons.push('Price inside Bollinger bands 0');
 if(engB){score+=2;reasons.push('Bullish engulfing candle +2')}if(engS){score-=2;reasons.push('Bearish engulfing candle -2')}
 if(last.high>=hi&&last.close<last.open){score-=1;reasons.push('Fractal/resistance rejection -1')}
 if(last.low<=lo&&last.close>last.open){score+=1;reasons.push('Fractal/support rejection +1')}
-let sig=score>=4?'CALL':score<=-4?'PUT':'WAIT';
+let sig=score>=2?'CALL':score<=-2?'PUT':score>0?'CALL':score<0?'PUT':'WAIT';
 let conf=sig=='WAIT'?Math.abs(score)*10:Math.min(92,55+Math.abs(score)*5);
-let el=$('signal');el.textContent=sig=='WAIT'?'⏳ WAIT':sig=='CALL'?'🟢 CALL ↑':'🔴 PUT ↓';el.className=sig.toLowerCase();
-$('why').textContent=sig=='WAIT'?'Indicators disagree (score '+score+'). No strong signal, do not enter.':
+let el=$('signal');el.textContent=sig=='WAIT'?'— NO EDGE —':sig=='CALL'?'CALL ↑ BUY':'PUT ↓ SELL';el.className=sig.toLowerCase();
+$('why').textContent=sig=='WAIT'?'Indicators split (score '+score+'). Weak edge — demo only or skip.':
 'Strong signal score '+score+', confidence '+conf+'%, expiry '+(tf<60?tf+' seconds':(tf/60)+' minute')+'. Demo first.'+(tf<30?' WARNING: under 30s is mostly random noise.':'')+(pair.includes('OTC')?' OTC price is broker-made, may differ from this real feed.':'');
 let dec=pair.includes('JPY')?3:pair=='XAUUSD'||pair=='BTCUSD'?2:5,f=v=>v.toFixed(dec);
 $('levels').innerHTML=[['Price',f(price)],['Score',score+' / ±9'],['EMA9',f(e9)],['EMA21',f(e21)],['RSI14',r.toFixed(0)],['Bollinger upper',f(bbU)],['Bollinger lower',f(bbL)],['Expiry',tf<60?tf+' sec':(tf/60)+' min']]
 .map(x=>'<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
-$('checks').innerHTML=reasons.map(x=>'<li>'+x+'</li>').join('')+'<li>Rule: CALL only score +4 or more, PUT only -4 or less. Between = WAIT.</li>';
+$('checks').innerHTML=reasons.map(x=>'<li>'+x+'</li>').join('')+'<li>Weighted vote: EMA trend ±2, price/EMA ±1, RSI ±2, Bollinger ±2, engulfing ±2, fractal rejection ±1. Positive total = CALL, negative = PUT, strength = confidence.</li>';
 draw(c,e9,e21,bbU,bbL);
 }catch(e){$('signal').textContent='⏳ WAIT';$('why').textContent='Live data problem, retrying…'}
 clearTimeout(timer);timer=setTimeout(load,tf<60?5000:20000)}
@@ -96,7 +96,7 @@ b.innerHTML='<div style="text-align:center;font-size:40px">🟩🟧🟩🟥🟩<
 if(SYM[wizPair]){P[wizPair]=SYM[wizPair];pair=wizPair;tf=wizExp;render()}
 await load();await new Promise(r=>setTimeout(r,3000));
 let sig=$('signal').textContent;
-$('wizTitle').textContent=sig.includes('CALL')?'BUY / CALL ↑':sig.includes('PUT')?'SELL / PUT ↓':'WAIT — NO STRONG SIGNAL';
+$('wizTitle').textContent=sig.includes('CALL')?'BUY / CALL ↑':sig.includes('PUT')?'SELL / PUT ↓':'NO EDGE — SKIP';
 $('wizTitle').style.background=sig.includes('CALL')?'#22c55e':sig.includes('PUT')?'#dc2626':'#f5c542';
 b.innerHTML='<b>✅ Your Signal Is Ready!</b><p>💱 Currency pair: <b>'+wizPair+'</b></p><p>⏱ Expiration: <b>'+(wizExp<60?'S'+wizExp:'M'+(wizExp/60))+'</b></p><p>'+$('why').textContent+'</p>';
 b.appendChild(wizBtn('🚀 New Signal',()=>{$('wizTitle').style.background='#22c55e';wizStep1()}))}
