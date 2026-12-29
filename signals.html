@@ -15,6 +15,7 @@ small{color:#93a4d4}canvas{width:100%;height:260px;background:#0e1530;border-rad
 </style></head><body><div class="wrap">
 <h1>😎 Amin <span class="gold">Signals</span></h1>
 <small>Pure price action + MambaFX breakout • US30 / NAS100 / XAUUSD • signal only, you tap entry in MT5</small>
+<div class="card"><b>🔎 Scanner — all 3 markets, best one first</b><div id="scan"></div></div>
 <div class="card"><div class="row" id="markets"></div><div class="row" style="margin-top:8px" id="tfs"></div>
 <div id="signal" class="wait">LOADING…</div><div id="why" style="text-align:center"></div>
 <canvas id="chart" width="1000" height="520"></canvas></div>
@@ -25,7 +26,8 @@ small{color:#93a4d4}canvas{width:100%;height:260px;background:#0e1530;border-rad
 <div><small>Risk %</small><input id="risk" type="number" value="1"></div></div>
 <div id="lot" style="margin-top:10px;font-size:18px"></div></div>
 <div class="card"><b>Session</b><div id="session"></div>
-<small>Rules: one support + one resistance, candle CLOSE through level, SL beyond swing, TP 1:4, breakeven at 1:2, stop after 2 losses. No close = no trade. Demo test first — no signal is guaranteed.</small></div>
+<small>All sessions: Asia, London, New York — app scans every time, best opportunity wins. Strategies: MambaFX breakout, fakeout reversal, engulfing at zone, liquidity sweep. TP 1:4, breakeven 1:2, risk 1-2%, stop after 2 losses. Demo first — no signal guaranteed. Prices are live index feed, may differ a few points from Exness MT5 — confirm entry price in MT5.</small></div>
+<div class="card"><b>📊 Previous signals — win / loss</b><div id="history"></div><small>Paper-tracked automatically: signal counts WIN if TP 1:4 hits before SL, LOSS if SL hits first. Stored on your phone.</small></div>
 <div class="card"><b>📱 Put on home screen</b><br><small>iPhone Safari: Share → Add to Home Screen. Android Chrome: menu → Add to Home screen / Install app.</small></div>
 </div><script>
 const M={US30:{s:'OTC_DJI',dec:1,pv:1},NAS100:{s:'OTC_NDX',dec:1,pv:1},XAUUSD:{s:'frxXAUUSD',dec:2,pv:10}};
@@ -55,9 +57,17 @@ if(R&&last.close>R.p&&prev.close<=R.p){sig='BUY';sl=Math.min.apply(null,closed.s
 why='Candle CLOSED above resistance '+f(R.p)+' ('+R.t+' touches). Breakout confirmed.'}
 else if(S&&last.close<S.p&&prev.close>=S.p){sig='SELL';sl=Math.max.apply(null,closed.slice(-6).map(x=>x.high));tp=entry-(sl-entry)*4;
 why='Candle CLOSED below support '+f(S.p)+' ('+S.t+' touches). Breakout confirmed.'}
-else if(R&&last.high>R.p&&last.close<R.p){why='Fakeout: wick above resistance '+f(R.p)+', closed back below. Do NOT buy.'}
-else if(S&&last.low<S.p&&last.close>S.p){why='Fakeout/sweep: wick below support '+f(S.p)+', closed back above. Do NOT sell.'}
-let el=$('signal');el.textContent=sig=='WAIT'?'⏳ WAIT':sig=='BUY'?'🟢 BUY':'🔴 SELL';el.className=sig.toLowerCase();$('why').textContent=why;
+else if(R&&last.high>R.p&&last.close<R.p&&(engulfS||last.close<last.open)){sig='SELL';sl=last.high;tp=entry-(sl-entry)*4;
+why='Fakeout reversal: liquidity sweep above resistance '+f(R.p)+', closed back below. Sell the trap.'}
+else if(S&&last.low<S.p&&last.close>S.p&&(engulfB||last.close>last.open)){sig='BUY';sl=last.low;tp=entry+(entry-sl)*4;
+why='Fakeout reversal: liquidity sweep below support '+f(S.p)+', closed back above. Buy the trap.'}
+else if(S&&engulfB&&Math.abs(last.close-S.p)/price<0.0015){sig='BUY';sl=Math.min.apply(null,closed.slice(-6).map(x=>x.low));tp=entry+(entry-sl)*4;
+why='Engulfing at support '+f(S.p)+' ('+S.t+' touches). Pure price action buy.'}
+else if(R&&engulfS&&Math.abs(last.close-R.p)/price<0.0015){sig='SELL';sl=Math.max.apply(null,closed.slice(-6).map(x=>x.high));tp=entry-(sl-entry)*4;
+why='Engulfing at resistance '+f(R.p)+' ('+R.t+' touches). Pure price action sell.'}
+let el=$('signal');el.textContent=sig=='WAIT'?'⏳ WAIT':sig=='BUY'?'🟢 BUY':'🔴 SELL';el.className=sig.toLowerCase();let conf=sig=='WAIT'?0:Math.min(92,55+((sig=='BUY'&&R?R.t:S?S.t:0)*6)+((engulfB||engulfS)?12:0)+(structure!='Sideways'?8:0));
+$('why').textContent=why+(sig!='WAIT'?' Confidence '+conf+'% (checklist score, not win guarantee).':'');
+window.__cur={market,sig,entry,sl,tp,conf,tf};recordSignal();scanAll();
 let be=sl?entry+(tp-entry)/2:null;
 $('levels').innerHTML=[['Price',f(price)],['Structure',structure],['Resistance',R?f(R.p)+' ('+R.t+' touches)':'—'],['Support',S?f(S.p)+' ('+S.t+' touches)':'—'],
 ['Entry (signal)',sig=='WAIT'?'— wait':f(entry)],['Stop loss',sl?f(sl):'—'],['Take profit 1:4',tp?f(tp):'—'],['Breakeven at 1:2',be?f(be):'—']]
@@ -85,8 +95,34 @@ x.beginPath();x.moveTo(i*w+w/2,Y(v.high));x.lineTo(i*w+w/2,Y(v.low));x.stroke();
 let y1=Y(Math.max(v.open,v.close)),y2=Y(Math.min(v.open,v.close));x.fillRect(i*w+2,y1,w-4,Math.max(3,y2-y1))})}
 function session(){let now=new Date(),mus=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Muscat',hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
 let h=+mus.slice(0,2),m=+mus.slice(3),mins=h*60+m;
-$('session').innerHTML='Muscat now <b>'+mus+'</b>. New York open <b>6:30 PM</b>, trade window <b>6:30–8:00 PM</b> winter. '+
-(mins>=1110&&mins<1200?'<b class="gold">SESSION LIVE — mark levels, wait for close.</b>':mins<1110?'Mark one support + one resistance at 6:00 PM.':'Session done. Journal result, no revenge trades.')}
+let sess=mins<720?'Asia session — slower, smaller moves':mins<1110?'London session — good scalping':mins<1200?'<b class="gold">New York open — best session</b>':mins<1380?'New York session':'Late / thin — careful fakeouts';
+$('session').innerHTML='Muscat now <b>'+mus+'</b> • '+sess+'. App works all day, scanner picks best market. Strongest: London 12:00–5:00 PM, New York 6:30–11:00 PM Muscat.'}
 $('bal').oninput=$('risk').oninput=load;renderBtns();load();setInterval(session,30000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+function hist(){try{return JSON.parse(localStorage.getItem('aminSignals')||'[]')}catch(e){return[]}}
+function recordSignal(){let c=window.__cur;if(!c||c.sig=='WAIT'||!c.sl)return;let h=hist();
+let key=c.market+c.tf+c.sig+Math.round(c.entry*10);if(h.some(x=>x.key==key))return;
+h.unshift({key,market:c.market,tf:c.tf/60,sig:c.sig,entry:c.entry,sl:c.sl,tp:c.tp,conf:c.conf,time:new Date().toLocaleString('en-GB',{timeZone:'Asia/Muscat'}),result:'OPEN'});
+localStorage.setItem('aminSignals',JSON.stringify(h.slice(0,50)));renderHist()}
+async function checkHist(){let h=hist(),changed=false;
+for(let x of h){if(x.result!='OPEN')continue;try{let old=market;market=x.market;let c=await candles();market=old;
+let after=c.filter(v=>v.epoch*1000>Date.now()-86400000);
+for(let v of after){if(x.sig=='BUY'){if(v.low<=x.sl){x.result='LOSS';changed=true;break}if(v.high>=x.tp){x.result='WIN';changed=true;break}}
+else{if(v.high>=x.sl){x.result='LOSS';changed=true;break}if(v.low<=x.tp){x.result='WIN';changed=true;break}}}}catch(e){}}
+if(changed)localStorage.setItem('aminSignals',JSON.stringify(h));renderHist()}
+function renderHist(){let h=hist(),w=h.filter(x=>x.result=='WIN').length,l=h.filter(x=>x.result=='LOSS').length,o=h.filter(x=>x.result=='OPEN').length;
+$('history').innerHTML='<b>'+w+' WIN • '+l+' LOSS • '+o+' OPEN</b>'+(w+l?' • win rate '+Math.round(w/(w+l)*100)+'%':'')+
+(h.length?'<ul>'+h.slice(0,10).map(x=>'<li>'+x.time+' '+x.market+' '+x.tf+'m <b>'+x.sig+'</b> @ '+x.entry.toFixed(2)+' — <b>'+x.result+'</b></li>').join('')+'</ul>':'<br><small>No signals yet. When BUY/SELL appears it saves here automatically.</small>')}
+async function scanAll(){let out=[];for(let mk of Object.keys(M)){try{let old=market;market=mk;let c=await candles();market=old;
+let closed=c.slice(0,-1),last=closed[closed.length-1],prev=closed[closed.length-2];
+let sw=swings(closed.slice(0,-1)),R=level(sw.hi,prev.close,true),S=level(sw.lo,prev.close,false);
+let st='WAIT',sc=0;if(R&&last.close>R.p&&prev.close<=R.p){st='BUY breakout';sc=70+R.t*5}
+else if(S&&last.close<S.p&&prev.close>=S.p){st='SELL breakout';sc=70+S.t*5}
+else if(R&&last.high>R.p&&last.close<R.p){st='SELL fakeout';sc=65}
+else if(S&&last.low<S.p&&last.close>S.p){st='BUY fakeout';sc=65}
+else{let dR=R?Math.abs(R.p-last.close)/last.close:9,dS=S?Math.abs(last.close-S.p)/last.close:9;sc=Math.max(10,50-Math.min(dR,dS)*20000);st='WAIT near '+(dR<dS?'resistance':'support')}
+out.push({mk,st,sc:Math.min(95,Math.round(sc)),price:last.close})}catch(e){out.push({mk,st:'data error',sc:0,price:0})}}
+out.sort((a,b)=>b.sc-a.sc);$('scan').innerHTML=out.map((x,i)=>'<div style="padding:8px 0;border-bottom:1px solid #26335c">'+(i==0?'⭐ ':'')+'<b>'+x.mk+'</b> '+x.price.toFixed(M[x.mk].dec)+' — '+x.st+' • score <b class="gold">'+x.sc+'%</b></div>').join('')}
+renderHist();checkHist();setInterval(checkHist,120000);
 </script></body></html>
