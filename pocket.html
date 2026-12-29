@@ -13,6 +13,11 @@ small{color:#93a4d4}li{margin:6px 0}canvas{width:100%;height:240px;background:#0
 </style></head>
 <body><div class="wrap"><h1>😎 Amin <span class="gold">Pocket Signals</span></h1>
 <small>Pocket Option style • price action + EMA + Bollinger + Fractal + RSI • signal only, you tap in Pocket Option</small>
+
+<div class="card" id="wiz" style="background:#07130b;border-color:#16a34a">
+<div style="text-align:center;font-size:64px">🤖</div>
+<div style="text-align:center;font-weight:900;font-size:26px;background:#22c55e;color:#000;border-radius:10px;padding:8px" id="wizTitle">SELECT AN ASSET BY CATEGORY</div>
+<div id="wizBody" style="margin-top:12px"></div></div>
 <div class="card"><div class="row" id="pairs"></div><div class="row" style="margin-top:8px" id="tfs"></div>
 <div class="orb"></div><div class="scan"></div><div id="signal" class="wait">ANALYZING…</div><div id="count" style="text-align:center" class="gold"></div><div id="why" style="text-align:center"></div><canvas id="chart" width="1000" height="480"></canvas></div>
 <div class="card"><div class="grid" id="levels"></div></div>
@@ -65,5 +70,36 @@ let w=W/c.length;c.forEach((v,i)=>{x.strokeStyle=x.fillStyle=v.close>=v.open?'#2
 x.beginPath();x.moveTo(i*w+w/2,Y(v.high));x.lineTo(i*w+w/2,Y(v.low));x.stroke();
 x.fillRect(i*w+2,Y(Math.max(v.open,v.close)),w-4,Math.max(3,Math.abs(Y(v.open)-Y(v.close))))})}
 let cd=tf;setInterval(()=>{cd--;if(cd<0)cd=tf;$('count').textContent='⏱ Next analysis / expiry countdown: '+cd+'s'},1000);
+
+const CATS={'💱 Currency pairs':['AUD/CAD OTC','AUD/CHF OTC','AUD/NZD OTC','AUD/USD OTC','CAD/CHF OTC','CHF/JPY OTC','EUR/GBP OTC','EUR/USD OTC','GBP/USD OTC','USD/JPY OTC'],
+'₿ Cryptocurrencies':['BTC/USD OTC','ETH/USD OTC'],'🍎 Stocks':['Apple OTC','Tesla OTC'],'📊 Indices':['US30 OTC','NAS100 OTC'],'🛢 Commodities':['Gold OTC','Silver OTC']};
+const SYM={'AUD/CAD OTC':'frxAUDCAD','AUD/CHF OTC':'frxAUDCHF','AUD/NZD OTC':'frxAUDNZD','AUD/USD OTC':'frxAUDUSD','CAD/CHF OTC':'frxCADCHF','CHF/JPY OTC':'frxCHFJPY','EUR/GBP OTC':'frxEURGBP','EUR/USD OTC':'frxEURUSD','GBP/USD OTC':'frxGBPUSD','USD/JPY OTC':'frxUSDJPY','BTC/USD OTC':'cryBTCUSD','ETH/USD OTC':'cryETHUSD','Gold OTC':'frxXAUUSD','Silver OTC':'frxXAGUSD','US30 OTC':'OTC_DJI','NAS100 OTC':'OTC_NDX','Apple OTC':'frxEURUSD','Tesla OTC':'frxEURUSD'};
+let wizPair='',wizExp=5;
+function wizBtn(t,fn,red){let b=document.createElement('button');b.textContent=t;b.style.cssText='width:100%;margin:5px 0;padding:15px;font-size:17px;background:'+(red?'#dc2626':'#2563eb');
+b.onclick=fn;return b}
+function wizStep1(){$('wizTitle').textContent='SELECT AN ASSET BY CATEGORY';let b=$('wizBody');b.innerHTML='<b>Select an asset by category</b>';
+Object.keys(CATS).forEach(c=>b.appendChild(wizBtn(c,()=>wizStep2(c))))}
+function wizStep2(cat){$('wizTitle').textContent='SELECT THE TRADING TYPE';let b=$('wizBody');b.innerHTML='<b>Select market type</b>';
+b.appendChild(wizBtn('🔵 OTC',()=>wizStep3(cat)));b.appendChild(wizBtn('🏦 FIN',()=>wizStep3(cat)));
+b.appendChild(wizBtn('« Back',wizStep1,true))}
+function wizStep3(cat){$('wizTitle').textContent='SELECT A PAIR';let b=$('wizBody');b.innerHTML='<b>Select a pair</b>';
+let grid=document.createElement('div');grid.className='grid';b.appendChild(grid);
+CATS[cat].forEach(pr=>{let btn=wizBtn(pr,()=>{wizPair=pr;wizStep4()});grid.appendChild(btn)});
+b.appendChild(wizBtn('« Back',wizStep1,true))}
+function wizStep4(){$('wizTitle').textContent='SET THE EXPIRATION TIME';let b=$('wizBody');b.innerHTML='<b>Choose expiration — '+wizPair+'</b>';
+let grid=document.createElement('div');grid.className='grid';b.appendChild(grid);
+[5,10,15,20,25,30,45,50,55].forEach(sec=>grid.appendChild(wizBtn('S'+sec,()=>{wizExp=sec;wizAnalyze()})));
+[1,2,3,4,5,6,7,8,9,10].forEach(m=>grid.appendChild(wizBtn('M'+m,()=>{wizExp=m*60;wizAnalyze()})));
+b.appendChild(wizBtn('« Back',wizStep1,true))}
+async function wizAnalyze(){$('wizTitle').textContent='ANALYZING THE CHART…';let b=$('wizBody');
+b.innerHTML='<div style="text-align:center;font-size:40px">🟩🟧🟩🟥🟩</div><p>Please wait 3 seconds — your signal is almost ready!</p>';
+if(SYM[wizPair]){P[wizPair]=SYM[wizPair];pair=wizPair;tf=wizExp;render()}
+await load();await new Promise(r=>setTimeout(r,3000));
+let sig=$('signal').textContent;
+$('wizTitle').textContent=sig.includes('CALL')?'BUY / CALL ↑':sig.includes('PUT')?'SELL / PUT ↓':'WAIT — NO STRONG SIGNAL';
+$('wizTitle').style.background=sig.includes('CALL')?'#22c55e':sig.includes('PUT')?'#dc2626':'#f5c542';
+b.innerHTML='<b>✅ Your Signal Is Ready!</b><p>💱 Currency pair: <b>'+wizPair+'</b></p><p>⏱ Expiration: <b>'+(wizExp<60?'S'+wizExp:'M'+(wizExp/60))+'</b></p><p>'+$('why').textContent+'</p>';
+b.appendChild(wizBtn('🚀 New Signal',()=>{$('wizTitle').style.background='#22c55e';wizStep1()}))}
+wizStep1();
 render();load();
 </script></body></html>
