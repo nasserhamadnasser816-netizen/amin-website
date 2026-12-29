@@ -15,6 +15,11 @@ small{color:#93a4d4}canvas{width:100%;height:260px;background:#0e1530;border-rad
 </style></head><body><div class="wrap">
 <h1>😎 Amin <span class="gold">Signals</span></h1>
 <small>Pure price action + MambaFX breakout • US30 / NAS100 / XAUUSD • signal only, you tap entry in MT5</small>
+<div class="card"><b>🤖 Bot Setup</b><div class="grid" style="margin-top:8px">
+<div><small>Starting balance $</small><input id="startBal" type="number" value="100"></div>
+<div><small>Target balance $</small><input id="targetBal" type="number" value="1000"></div></div>
+<div id="botProg" style="margin-top:10px"></div>
+<small>Set same TargetBalance in EA inputs. EA closes all + stops when equity reaches target. Website cannot login MT5 — EA on PC executes.</small></div>
 <div class="card"><b>🔎 Scanner — all 3 markets, best one first</b><div id="scan"></div></div>
 <div class="card"><div class="row" id="markets"></div><div class="row" style="margin-top:8px" id="tfs"></div>
 <div id="signal" class="wait">LOADING…</div><div id="why" style="text-align:center"></div>
@@ -128,5 +133,8 @@ else if(S&&last.low<S.p&&last.close>S.p){st='BUY fakeout';sc=65}
 else{let dR=R?Math.abs(R.p-last.close)/last.close:9,dS=S?Math.abs(last.close-S.p)/last.close:9;sc=Math.max(10,50-Math.min(dR,dS)*20000);st='WAIT near '+(dR<dS?'resistance':'support')}
 out.push({mk,st,sc:Math.min(95,Math.round(sc)),price:last.close})}catch(e){out.push({mk,st:'data error',sc:0,price:0})}}
 out.sort((a,b)=>b.sc-a.sc);$('scan').innerHTML=out.map((x,i)=>'<div style="padding:8px 0;border-bottom:1px solid #26335c">'+(i==0?'⭐ ':'')+'<b>'+x.mk+'</b> '+x.price.toFixed(M[x.mk].dec)+' — '+x.st+' • score <b class="gold">'+x.sc+'%</b></div>').join('')}
+function botProg(){let a=+$('startBal').value||0,b=+$('targetBal').value||0;
+$('botProg').innerHTML='Flip plan: <b>$'+a+' → $'+b+'</b> ('+(a?(b/a).toFixed(1):0)+'x). At 1% risk TP 1:4 need about '+(a&&b?Math.ceil(Math.log(b/a)/Math.log(1.04)):0)+' net wins. At 5% flip TP 1:1 need about '+(a&&b?Math.ceil(Math.log(b/a)/Math.log(1.05)):0)+' net wins — losses make it longer, streak can blow it. Demo first.'}
+$('startBal').oninput=$('targetBal').oninput=botProg;botProg();
 renderHist();checkHist();setInterval(checkHist,120000);
 </script></body></html>
