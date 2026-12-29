@@ -61,6 +61,10 @@ else if(R&&last.high>R.p&&last.close<R.p&&(engulfS||last.close<last.open)){sig='
 why='Fakeout reversal: liquidity sweep above resistance '+f(R.p)+', closed back below. Sell the trap.'}
 else if(S&&last.low<S.p&&last.close>S.p&&(engulfB||last.close>last.open)){sig='BUY';sl=last.low;tp=entry+(entry-sl)*4;
 why='Fakeout reversal: liquidity sweep below support '+f(S.p)+', closed back above. Buy the trap.'}
+else if(structure=='Sideways'&&S&&R&&Math.abs(last.close-S.p)/price<0.0012&&(engulfB||last.close>last.open)){sig='BUY';sl=S.p-(R.p-S.p)*0.15;tp=R.p;
+why='Sideways range: price at support '+f(S.p)+', buy to resistance '+f(R.p)+'. Range scalping.'}
+else if(structure=='Sideways'&&S&&R&&Math.abs(last.close-R.p)/price<0.0012&&(engulfS||last.close<last.open)){sig='SELL';sl=R.p+(R.p-S.p)*0.15;tp=S.p;
+why='Sideways range: price at resistance '+f(R.p)+', sell to support '+f(S.p)+'. Range scalping.'}
 else if(S&&engulfB&&Math.abs(last.close-S.p)/price<0.0015){sig='BUY';sl=Math.min.apply(null,closed.slice(-6).map(x=>x.low));tp=entry+(entry-sl)*4;
 why='Engulfing at support '+f(S.p)+' ('+S.t+' touches). Pure price action buy.'}
 else if(R&&engulfS&&Math.abs(last.close-R.p)/price<0.0015){sig='SELL';sl=Math.max.apply(null,closed.slice(-6).map(x=>x.high));tp=entry-(sl-entry)*4;
