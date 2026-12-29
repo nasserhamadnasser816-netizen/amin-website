@@ -1,107 +1,95 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020"><title>Amin Pocket Signals</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg">
-<style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#eef2ff}
-.wrap{max-width:560px;margin:auto;padding:14px}.gold{color:#f5c542}.card{background:#151c33;border:1px solid #26335c;border-radius:16px;padding:14px;margin:12px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap}button{flex:1;padding:11px;border-radius:12px;border:1px solid #33457a;background:#1b2547;color:#fff;font-weight:700}
-button.on{background:#f5c542;color:#111}#signal{font-size:44px;font-weight:900;text-align:center}.call{color:#2ee66b}.put{color:#ff5252}.wait{color:#f5c542}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv{background:#0e1530;border-radius:12px;padding:10px}.kv b{display:block;font-size:18px}.kv span{color:#93a4d4;font-size:12px}
-small{color:#93a4d4}li{margin:6px 0}canvas{width:100%;height:240px;background:#0e1530;border-radius:12px}
-.orb{width:110px;height:110px;margin:10px auto;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7dd3fc,#2563eb 55%,#0b1020);box-shadow:0 0 45px #2563eb;animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08);box-shadow:0 0 70px #f5c542}}
-.scan{height:8px;border-radius:99px;background:linear-gradient(90deg,#2563eb,#f5c542,#2ee66b);background-size:200% 100%;animation:scan 1.2s linear infinite}
-@keyframes scan{to{background-position:200% 0}}
-h1,.wrap>small{display:none}.card:not(#wiz){display:none}</style></head>
-<body><div class="wrap"><h1>😎 Amin <span class="gold">Pocket Signals</span></h1>
-<small>Pocket Option style • price action + EMA + Bollinger + Fractal + RSI • signal only, you tap in Pocket Option</small>
-
-<div class="card" id="wiz" style="background:#07130b;border-color:#16a34a">
-<div style="text-align:center;font-weight:900;letter-spacing:3px;color:#22c55e">AMIN TERMINAL</div><div style="text-align:center"><small>PROFESSIONAL SIGNAL ENGINE • EMA • RSI • BOLLINGER • FRACTAL • PRICE ACTION</small></div>
-<div style="text-align:center;font-weight:900;font-size:26px;background:#22c55e;color:#000;border-radius:10px;padding:8px" id="wizTitle">SELECT AN ASSET BY CATEGORY</div>
-<div id="wizBody" style="margin-top:12px"></div></div>
-<div class="card"><div class="row" id="pairs"></div><div class="row" style="margin-top:8px" id="tfs"></div>
-<div class="orb"></div><div class="scan"></div><div id="signal" class="wait">ANALYZING…</div><div id="count" style="text-align:center" class="gold"></div><div id="why" style="text-align:center"></div><canvas id="chart" width="1000" height="480"></canvas></div>
-<div class="card"><div class="grid" id="levels"></div></div>
-<div class="card"><b>Indicators — exact reasons</b><ul id="checks"></ul></div>
-<div class="card"><b>⚠️ Pocket Option truth</b><br><small>Binary options: payout usually 80-92%, you need about 54%+ win rate just to break even. OTC pairs are broker-made prices, not real market — signals weaker there. Use real pairs, demo first, fixed small stake, stop after 3 losses, no martingale. No signal guarantees win.</small></div>
+<title>Pocket Bot AI</title><link rel="manifest" href="manifest.json">
+<style>*{box-sizing:border-box}body{margin:0;font-family:Inter,-apple-system,Segoe UI,sans-serif;background:#081426;color:#e8f1ff}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0d1f3c;border-bottom:1px solid #1e3a5f;flex-wrap:wrap;gap:8px}
+.logo{font-weight:900;font-size:20px}.pill{border:1px solid #22c55e;color:#22c55e;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px}
+.layout{display:grid;grid-template-columns:86px 1fr 300px;gap:12px;padding:12px;max-width:1400px;margin:auto}
+.side{background:#0d1f3c;border-radius:14px;padding:12px 6px;text-align:center;font-size:12px}.side div{padding:14px 2px;color:#9db8dd}.side b{color:#fff}
+.panel{background:#0d1f3c;border:1px solid #1e3a5f;border-radius:14px;padding:14px;margin-bottom:12px}
+select,input{width:100%;padding:12px;border-radius:10px;background:#081426;color:#fff;border:1px solid #2b4a73;margin:6px 0;font-size:16px}
+canvas{width:100%;height:420px;background:#0a1930;border-radius:12px}
+.buy,.sell{width:48%;padding:20px;border:0;border-radius:12px;color:#fff;font-weight:900;font-size:19px}.buy{background:#16a34a}.sell{background:#dc2626}
+.buy.on{box-shadow:0 0 0 4px #bbf7d0}.sell.on{box-shadow:0 0 0 4px #fecaca}
+#signalBox{border:2px solid #22c55e;border-radius:12px;padding:14px;text-align:center;font-size:24px;font-weight:900;margin-top:10px}
+.row{display:flex;gap:8px}.muted{color:#9db8dd}small{color:#9db8dd}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:none}canvas{height:300px}}
+</style></head><body>
+<div class="top"><div><span class="logo">◉ POCKET BOT AI</span> <small>v2.5</small></div>
+<span class="pill">● BOT STATUS: ACTIVE (SIGNAL MODE)</span>
+<span class="pill" id="balTop">$100.00 USD</span><span class="pill">SIGNAL ENGINE: LIVE FEED</span><span class="pill">DEMO FIRST</span></div>
+<div class="layout">
+<div class="side"><div><b>▦<br>Dashboard</b></div><div>⌁<br>Signals & Analytics</div><div>◉<br>Bot Strategy</div><div>↺<br>Trade History</div><div>△<br>Risk Management</div><div>⚙<br>Settings</div></div>
+<div><div class="panel"><div class="row"><select id="pair"></select><select id="exp">
+<option value="5">Expiration: S5</option><option value="15">S15</option><option value="30">S30</option>
+<option value="60" selected>Expiration: 1 min</option><option value="180">3 min</option><option value="300">5 min</option><option value="600">10 min</option></select></div>
+<div id="ohlc" class="muted"></div><canvas id="chart" width="1100" height="560"></canvas>
+<div id="signalBox">ANALYZING…</div><div id="why" style="text-align:center;margin-top:8px"></div></div>
+<div class="panel" id="footer">Win Rate: — • Today's Profit: — • Total Trades: 0</div></div>
+<div><div class="panel"><b>AI BOT ENGINE & AUTOMATION</b>
+<div style="text-align:center;font-size:90px;line-height:1.2">🤖</div>
+<div class="row"><div style="flex:1">Confidence Score<br><b id="conf" style="font-size:28px">—</b></div>
+<div style="flex:1">Trend<br><b id="trend" style="font-size:22px">—</b></div></div>
+<p>Risk: <b>Low-Med</b><br>Strategy: <b>Scalper Pro</b><br><small>EMA • RSI • Bollinger • Fractal • Engulfing • Price Action</small></p></div>
+<div class="panel"><b>AUTOMATED EXECUTION PANEL</b>
+<label><small>Asset</small><select id="pair2"></select></label>
+<label><small>Trade Amount $</small><input id="amt" type="number" value="1"></label>
+<label><small>Balance $</small><input id="bal" type="number" value="100"></label>
+<label><small>Stop Loss $ / Take Profit $</small><div class="row"><input id="sl" type="number" value="3"><input id="tp" type="number" value="10"></div></label>
+<div class="row"><button class="buy" id="buyBtn">↗ BUY (CALL)<br><small id="buySub">signal</small></button>
+<button class="sell" id="sellBtn">↘ SELL (PUT)<br><small id="sellSub">signal</small></button></div>
+<button id="newBtn" style="width:100%;padding:14px;margin-top:10px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:900">↻ NEW SIGNAL</button>
+<small>Buttons show bot direction. You tap entry in Pocket Option — no account login here.</small></div>
+<div class="panel"><b>LIVE BOT SIGNALS</b><div id="history"><small>No signals yet</small></div></div></div>
 </div><script>
-const P={'EURUSD OTC':'frxEURUSD','GBPUSD OTC':'frxGBPUSD','USDJPY OTC':'frxUSDJPY','AUDUSD OTC':'frxAUDUSD',EURUSD:'frxEURUSD',GBPUSD:'frxGBPUSD',USDJPY:'frxUSDJPY',AUDUSD:'frxAUDUSD',USDCAD:'frxUSDCAD',EURGBP:'frxEURGBP',XAUUSD:'frxXAUUSD',BTCUSD:'cryBTCUSD'};
-let pair='EURUSD OTC',tf=60,timer;const $=id=>document.getElementById(id);
-function btns(el,items,cur,fn){el.innerHTML='';items.forEach(([k,l])=>{let b=document.createElement('button');b.textContent=l;if(k==cur)b.className='on';b.onclick=()=>fn(k);el.appendChild(b)})}
-function render(){btns($('pairs'),Object.keys(P).map(k=>[k,k]),pair,k=>{pair=k;render();load()});
-btns($('tfs'),[[3,'3s'],[5,'5s'],[15,'15s'],[30,'30s'],[60,'1m'],[180,'3m'],[300,'5m']],tf,k=>{tf=k;render();load()})}
-function candles(){return new Promise((res,rej)=>{let ws=new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public');
-ws.onopen=()=>ws.send(JSON.stringify({ticks_history:P[pair],style:'candles',granularity:Math.max(60,tf),count:160,end:'latest'}));
-ws.onmessage=e=>{let d=JSON.parse(e.data);ws.close();d.candles?res(d.candles):rej('no data')};ws.onerror=()=>rej('connection');setTimeout(()=>rej('timeout'),9000)})}
+const P={'EUR/USD OTC':'frxEURUSD','GBP/USD OTC':'frxGBPUSD','USD/JPY OTC':'frxUSDJPY','AUD/USD OTC':'frxAUDUSD','AUD/CAD OTC':'frxAUDCAD','AUD/CHF OTC':'frxAUDCHF','EUR/GBP OTC':'frxEURGBP','BTC/USDT':'cryBTCUSD','ETH/USDT':'cryETHUSD','Gold OTC':'frxXAUUSD','US30 OTC':'OTC_DJI','NAS100 OTC':'OTC_NDX'};
+const $=id=>document.getElementById(id);let timer;
+[$('pair'),$('pair2')].forEach(sel=>{Object.keys(P).forEach(k=>{let o=document.createElement('option');o.textContent=k;sel.appendChild(o)})});
+$('pair').onchange=()=>{$('pair2').value=$('pair').value;load()};
+$('pair2').onchange=()=>{$('pair').value=$('pair2').value;load()};
+$('exp').onchange=load;$('newBtn').onclick=load;
+$('bal').oninput=()=>$('balTop').textContent='$'+(+$('bal').value||0).toFixed(2)+' USD';
+function candles(sym,gran){return new Promise((res,rej)=>{let ws=new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public');
+ws.onopen=()=>ws.send(JSON.stringify({ticks_history:sym,style:'candles',granularity:Math.max(60,gran),count:160,end:'latest'}));
+ws.onmessage=e=>{let d=JSON.parse(e.data);ws.close();d.candles?res(d.candles):rej(1)};ws.onerror=()=>rej(1);setTimeout(()=>rej(1),9000)})}
 function ema(c,n){let k=2/(n+1),e=c[0].close;for(let v of c)e=v.close*k+e*(1-k);return e}
+function emaSeries(c,n){let k=2/(n+1),e=c[0].close,out=[];for(let v of c){e=v.close*k+e*(1-k);out.push(e)}return out}
 function rsi(c,n){let g=0,l=0;for(let i=c.length-n;i<c.length;i++){let d=c[i].close-c[i-1].close;if(d>0)g+=d;else l-=d}return l==0?100:100-100/(1+g/l)}
-async function load(){try{let c=await candles(),closed=c.slice(0,-1),last=closed[closed.length-1],prev=closed[closed.length-2],price=c[c.length-1].close;
+async function load(){$('signalBox').textContent='ANALYZING…';
+try{let pair=$('pair').value,exp=+$('exp').value,c=await candles(P[pair],exp);
+let closed=c.slice(0,-1),last=closed[closed.length-1],prev=closed[closed.length-2],price=c[c.length-1].close;
 let e9=ema(closed,9),e21=ema(closed,21),r=rsi(closed,14);
-let mid=closed.slice(-20).reduce((a,v)=>a+v.close,0)/20;
-let sd=Math.sqrt(closed.slice(-20).reduce((a,v)=>a+(v.close-mid)**2,0)/20),bbU=mid+2*sd,bbL=mid-2*sd;
-let hi=Math.max(...closed.slice(-30).map(v=>v.high)),lo=Math.min(...closed.slice(-30).map(v=>v.low));
+let mid=closed.slice(-20).reduce((a,v)=>a+v.close,0)/20,sd=Math.sqrt(closed.slice(-20).reduce((a,v)=>a+(v.close-mid)**2,0)/20);
+let bu=mid+2*sd,bl=mid-2*sd,hi=Math.max(...closed.slice(-30).map(v=>v.high)),lo=Math.min(...closed.slice(-30).map(v=>v.low));
 let engB=last.close>last.open&&prev.close<prev.open&&last.close>=prev.open,engS=last.close<last.open&&prev.close>prev.open&&last.close<=prev.open;
-let score=0,reasons=[];
-if(e9>e21){score+=2;reasons.push('EMA9 above EMA21 = uptrend +2')}else{score-=2;reasons.push('EMA9 below EMA21 = downtrend -2')}
-if(price>e9){score+=1;reasons.push('Price above EMA9 +1')}else{score-=1;reasons.push('Price below EMA9 -1')}
-if(r>70){score-=2;reasons.push('RSI '+r.toFixed(0)+' overbought, reversal risk -2')}else if(r<30){score+=2;reasons.push('RSI '+r.toFixed(0)+' oversold, bounce chance +2')}
-else reasons.push('RSI '+r.toFixed(0)+' neutral 0');
-if(price>=bbU){score-=2;reasons.push('Price at Bollinger upper band, stretched -2')}else if(price<=bbL){score+=2;reasons.push('Price at Bollinger lower band, stretched +2')}
-else reasons.push('Price inside Bollinger bands 0');
-if(engB){score+=2;reasons.push('Bullish engulfing candle +2')}if(engS){score-=2;reasons.push('Bearish engulfing candle -2')}
-if(last.high>=hi&&last.close<last.open){score-=1;reasons.push('Fractal/resistance rejection -1')}
-if(last.low<=lo&&last.close>last.open){score+=1;reasons.push('Fractal/support rejection +1')}
-let sig=score>=2?'CALL':score<=-2?'PUT':score>0?'CALL':score<0?'PUT':'WAIT';
-let conf=sig=='WAIT'?Math.abs(score)*10:Math.min(92,55+Math.abs(score)*5);
-let el=$('signal');el.textContent=sig=='WAIT'?'— NO EDGE —':sig=='CALL'?'CALL ↑ BUY':'PUT ↓ SELL';el.className=sig.toLowerCase();
-$('why').textContent=sig=='WAIT'?'Indicators split (score '+score+'). Weak edge — demo only or skip.':
-'Strong signal score '+score+', confidence '+conf+'%, expiry '+(tf<60?tf+' seconds':(tf/60)+' minute')+'. Demo first.'+(tf<30?' WARNING: under 30s is mostly random noise.':'')+(pair.includes('OTC')?' OTC price is broker-made, may differ from this real feed.':'');
-let dec=pair.includes('JPY')?3:pair=='XAUUSD'||pair=='BTCUSD'?2:5,f=v=>v.toFixed(dec);
-$('levels').innerHTML=[['Price',f(price)],['Score',score+' / ±9'],['EMA9',f(e9)],['EMA21',f(e21)],['RSI14',r.toFixed(0)],['Bollinger upper',f(bbU)],['Bollinger lower',f(bbL)],['Expiry',tf<60?tf+' sec':(tf/60)+' min']]
-.map(x=>'<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
-$('checks').innerHTML=reasons.map(x=>'<li>'+x+'</li>').join('')+'<li>Weighted vote: EMA trend ±2, price/EMA ±1, RSI ±2, Bollinger ±2, engulfing ±2, fractal rejection ±1. Positive total = CALL, negative = PUT, strength = confidence.</li>';
-draw(c,e9,e21,bbU,bbL);
-}catch(e){$('signal').textContent='⏳ WAIT';$('why').textContent='Live data problem, retrying…'}
-clearTimeout(timer);timer=setTimeout(load,tf<60?5000:20000)}
-function draw(c,e9,e21,bu,bl){let x=$('chart').getContext('2d'),W=1000,H=480;c=c.slice(-50);
+let score=0;score+=e9>e21?2:-2;score+=price>e9?1:-1;score+=r>70?-2:r<30?2:0;score+=price>=bu?-2:price<=bl?2:0;
+score+=engB?2:engS?-2:0;if(last.high>=hi&&last.close<last.open)score-=1;if(last.low<=lo&&last.close>last.open)score+=1;
+let sig=score>0?'BUY':score<0?'SELL':'WAIT',conf=sig=='WAIT'?50:Math.min(94,58+Math.abs(score)*5);
+$('conf').textContent=conf+'%';$('trend').textContent=e9>e21?'Bullish':'Bearish';
+$('signalBox').innerHTML=sig=='WAIT'?'BOT SIGNAL: NO EDGE':'BOT SIGNAL:<br>'+(Math.abs(score)>=4?'STRONG ':'')+sig+' ('+conf+'% CONFIDENCE)';
+$('signalBox').style.borderColor=sig=='BUY'?'#22c55e':sig=='SELL'?'#dc2626':'#f5c542';
+$('why').textContent=pair+' • expiry '+(exp<60?'S'+exp:(exp/60)+' min')+' • score '+score+' • RSI '+r.toFixed(0)+' • EMA9 '+e9.toFixed(5)+' EMA21 '+e21.toFixed(5);
+$('ohlc').textContent=pair+'  '+price.toFixed(5)+'  Moving Average: '+mid.toFixed(5)+'  Bollinger: '+bu.toFixed(5)+' / '+bl.toFixed(5);
+$('buyBtn').className='buy'+(sig=='BUY'?' on':'');$('sellBtn').className='sell'+(sig=='SELL'?' on':'');
+$('buySub').textContent=sig=='BUY'?conf+'% confidence':'—';$('sellSub').textContent=sig=='SELL'?conf+'% confidence':'—';
+draw(c,bu,bl);saveHist(pair,sig,conf,exp);
+}catch(e){$('signalBox').textContent='DATA RETRYING…'}}
+function draw(c,bu,bl){let x=$('chart').getContext('2d'),W=1100,H=560;c=c.slice(-55);
 let mn=Math.min(...c.map(v=>v.low),bl),mx=Math.max(...c.map(v=>v.high),bu),pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
-let Y=v=>H-(v-mn)/(mx-mn)*H;x.clearRect(0,0,W,H);
-[[bu,'#f5c542','BB upper'],[bl,'#f5c542','BB lower'],[e9,'#2ee66b','EMA9'],[e21,'#ff5252','EMA21']].forEach(([v,col,t])=>{x.strokeStyle=col;x.setLineDash([8,6]);x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke();x.setLineDash([]);x.fillStyle=col;x.font='bold 20px sans-serif';x.fillText(t,10,Y(v)-6)});
-let w=W/c.length;c.forEach((v,i)=>{x.strokeStyle=x.fillStyle=v.close>=v.open?'#2f7bff':'#ff4040';
+let Y=v=>H-(v-mn)/(mx-mn)*H;x.clearRect(0,0,W,H);x.strokeStyle='#1e3a5f';
+for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,H*i/6);x.lineTo(W,H*i/6);x.stroke()}
+let e9=emaSeries(c,9),e21=emaSeries(c,21),w=W/c.length;
+[[bu,'#38bdf8'],[bl,'#38bdf8']].forEach(([v,col])=>{x.strokeStyle=col;x.setLineDash([8,6]);x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke();x.setLineDash([])});
+c.forEach((v,i)=>{x.strokeStyle=x.fillStyle=v.close>=v.open?'#22c55e':'#ef4444';
 x.beginPath();x.moveTo(i*w+w/2,Y(v.high));x.lineTo(i*w+w/2,Y(v.low));x.stroke();
-x.fillRect(i*w+2,Y(Math.max(v.open,v.close)),w-4,Math.max(3,Math.abs(Y(v.open)-Y(v.close))))})}
-let cd=tf;setInterval(()=>{cd--;if(cd<0)cd=tf;$('count').textContent='⏱ Next analysis / expiry countdown: '+cd+'s'},1000);
-
-const CATS={'💱 Currency pairs':['AUD/CAD OTC','AUD/CHF OTC','AUD/NZD OTC','AUD/USD OTC','CAD/CHF OTC','CHF/JPY OTC','EUR/GBP OTC','EUR/USD OTC','GBP/USD OTC','USD/JPY OTC'],
-'₿ Cryptocurrencies':['BTC/USD OTC','ETH/USD OTC'],'🍎 Stocks':['Apple OTC','Tesla OTC'],'📊 Indices':['US30 OTC','NAS100 OTC'],'🛢 Commodities':['Gold OTC','Silver OTC']};
-const SYM={'AUD/CAD OTC':'frxAUDCAD','AUD/CHF OTC':'frxAUDCHF','AUD/NZD OTC':'frxAUDNZD','AUD/USD OTC':'frxAUDUSD','CAD/CHF OTC':'frxCADCHF','CHF/JPY OTC':'frxCHFJPY','EUR/GBP OTC':'frxEURGBP','EUR/USD OTC':'frxEURUSD','GBP/USD OTC':'frxGBPUSD','USD/JPY OTC':'frxUSDJPY','BTC/USD OTC':'cryBTCUSD','ETH/USD OTC':'cryETHUSD','Gold OTC':'frxXAUUSD','Silver OTC':'frxXAGUSD','US30 OTC':'OTC_DJI','NAS100 OTC':'OTC_NDX','Apple OTC':'frxEURUSD','Tesla OTC':'frxEURUSD'};
-let wizPair='',wizExp=5;
-function wizBtn(t,fn,red){let b=document.createElement('button');b.textContent=t;b.style.cssText='width:100%;margin:5px 0;padding:15px;font-size:17px;background:'+(red?'#dc2626':'#2563eb');
-b.onclick=fn;return b}
-function wizStep1(){$('wizTitle').textContent='SELECT AN ASSET BY CATEGORY';let b=$('wizBody');b.innerHTML='<b>Select an asset by category</b>';
-Object.keys(CATS).forEach(c=>b.appendChild(wizBtn(c,()=>wizStep2(c))))}
-function wizStep2(cat){$('wizTitle').textContent='SELECT THE TRADING TYPE';let b=$('wizBody');b.innerHTML='<b>Select market type</b>';
-b.appendChild(wizBtn('🔵 OTC',()=>wizStep3(cat)));b.appendChild(wizBtn('🏦 FIN',()=>wizStep3(cat)));
-b.appendChild(wizBtn('« Back',wizStep1,true))}
-function wizStep3(cat){$('wizTitle').textContent='SELECT A PAIR';let b=$('wizBody');b.innerHTML='<b>Select a pair</b>';
-let grid=document.createElement('div');grid.className='grid';b.appendChild(grid);
-CATS[cat].forEach(pr=>{let btn=wizBtn(pr,()=>{wizPair=pr;wizStep4()});grid.appendChild(btn)});
-b.appendChild(wizBtn('« Back',wizStep1,true))}
-function wizStep4(){$('wizTitle').textContent='SET THE EXPIRATION TIME';let b=$('wizBody');b.innerHTML='<b>Choose expiration — '+wizPair+'</b>';
-let grid=document.createElement('div');grid.className='grid';b.appendChild(grid);
-[5,10,15,20,25,30,45,50,55].forEach(sec=>grid.appendChild(wizBtn('S'+sec,()=>{wizExp=sec;wizAnalyze()})));
-[1,2,3,4,5,6,7,8,9,10].forEach(m=>grid.appendChild(wizBtn('M'+m,()=>{wizExp=m*60;wizAnalyze()})));
-b.appendChild(wizBtn('« Back',wizStep1,true))}
-async function wizAnalyze(){$('wizTitle').textContent='ANALYZING THE CHART…';let b=$('wizBody');
-b.innerHTML='<div style="text-align:center;font-size:40px">🟩🟧🟩🟥🟩</div><p>Please wait 3 seconds — your signal is almost ready!</p>';
-if(SYM[wizPair]){P[wizPair]=SYM[wizPair];pair=wizPair;tf=wizExp;render()}
-await load();await new Promise(r=>setTimeout(r,3000));
-let sig=$('signal').textContent;
-$('wizTitle').textContent=sig.includes('CALL')?'BUY / CALL ↑':sig.includes('PUT')?'SELL / PUT ↓':'NO EDGE — SKIP';
-$('wizTitle').style.background=sig.includes('CALL')?'#22c55e':sig.includes('PUT')?'#dc2626':'#f5c542';
-b.innerHTML='<b>✅ Your Signal Is Ready!</b><p>💱 Currency pair: <b>'+wizPair+'</b></p><p>⏱ Expiration: <b>'+(wizExp<60?'S'+wizExp:'M'+(wizExp/60))+'</b></p><p>'+$('why').textContent+'</p>';
-b.appendChild(wizBtn('↻ Same pair — New Signal',wizAnalyze));
-b.appendChild(wizBtn('Change expiry',wizStep4));
-b.appendChild(wizBtn('Change pair',wizStep1))}
-wizStep1();
-render();load();
+x.fillRect(i*w+2,Y(Math.max(v.open,v.close)),w-4,Math.max(3,Math.abs(Y(v.open)-Y(v.close))))});
+[[e9,'#f5c542'],[e21,'#38bdf8']].forEach(([arr,col])=>{x.strokeStyle=col;x.lineWidth=3;x.beginPath();
+arr.forEach((v,i)=>i?x.lineTo(i*w+w/2,Y(v)):x.moveTo(i*w+w/2,Y(v)));x.stroke();x.lineWidth=1})}
+function saveHist(pair,sig,conf,exp){if(sig=='WAIT')return;let h=[];try{h=JSON.parse(localStorage.getItem('pocketHist')||'[]')}catch(e){}
+let key=pair+sig+exp+Math.floor(Date.now()/60000);if(h.some(x=>x.key==key))return;
+h.unshift({key,pair,sig,conf,exp,time:new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Muscat'})});
+localStorage.setItem('pocketHist',JSON.stringify(h.slice(0,30)));renderHist()}
+function renderHist(){let h=[];try{h=JSON.parse(localStorage.getItem('pocketHist')||'[]')}catch(e){}
+$('history').innerHTML=h.length?h.slice(0,6).map(x=>'<p>'+x.pair+' • <b style="color:'+(x.sig=='BUY'?'#22c55e':'#ef4444')+'">'+x.sig+'</b> • '+x.conf+'% • '+(x.exp<60?'S'+x.exp:(x.exp/60)+'m')+' • '+x.time+'</p>').join(''):'<small>No signals yet</small>';
+$('footer').textContent='Signals today: '+h.length+' • Report W/L to Yg for real win rate • Demo first, no martingale'}
+renderHist();load();setInterval(load,30000);
 </script></body></html>
