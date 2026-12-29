@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><title>Amin Signals — Pure Price Action</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#eef2ff}
+.wrap{max-width:560px;margin:auto;padding:14px}h1{font-size:24px;margin:6px 0}.gold{color:#f5c542}
+.card{background:#151c33;border:1px solid #26335c;border-radius:16px;padding:14px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}button{flex:1;padding:12px;border-radius:12px;border:1px solid #33457a;background:#1b2547;color:#fff;font-weight:700;font-size:15px}
+button.on{background:#f5c542;color:#111;border-color:#f5c542}
+#signal{font-size:42px;font-weight:900;text-align:center;padding:8px}.buy{color:#2ee66b}.sell{color:#ff5252}.wait{color:#f5c542}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv{background:#0e1530;border-radius:12px;padding:10px}.kv b{display:block;font-size:18px}.kv span{color:#93a4d4;font-size:12px}
+li{margin:6px 0}input{width:100%;padding:11px;border-radius:10px;border:1px solid #33457a;background:#0e1530;color:#fff;font-size:16px}
+small{color:#93a4d4}canvas{width:100%;height:260px;background:#0e1530;border-radius:12px}
+</style></head><body><div class="wrap">
+<h1>😎 Amin <span class="gold">Signals</span></h1>
+<small>Pure price action + MambaFX breakout • US30 / NAS100 / XAUUSD • signal only, you tap entry in MT5</small>
+<div class="card"><div class="row" id="markets"></div><div class="row" style="margin-top:8px" id="tfs"></div>
+<div id="signal" class="wait">LOADING…</div><div id="why" style="text-align:center"></div>
+<canvas id="chart" width="1000" height="520"></canvas></div>
+<div class="card"><div class="grid" id="levels"></div></div>
+<div class="card"><b>Checklist — exact reasons</b><ul id="checks"></ul></div>
+<div class="card"><b>Risk 1% lot calculator</b><div class="grid" style="margin-top:8px">
+<div><small>Balance $</small><input id="bal" type="number" value="324"></div>
+<div><small>Risk %</small><input id="risk" type="number" value="1"></div></div>
+<div id="lot" style="margin-top:10px;font-size:18px"></div></div>
+<div class="card"><b>Session</b><div id="session"></div>
+<small>Rules: one support + one resistance, candle CLOSE through level, SL beyond swing, TP 1:4, breakeven at 1:2, stop after 2 losses. No close = no trade. Demo test first — no signal is guaranteed.</small></div>
+<div class="card"><b>📱 Put on home screen</b><br><small>iPhone Safari: Share → Add to Home Screen. Android Chrome: menu → Add to Home screen / Install app.</small></div>
+</div><script>
+const M={US30:{s:'OTC_DJI',dec:1,pv:1},NAS100:{s:'OTC_NDX',dec:1,pv:1},XAUUSD:{s:'frxXAUUSD',dec:2,pv:10}};
+let market='US30',tf=180,timer;
+const $=id=>document.getElementById(id);
+function btns(el,items,cur,fn){el.innerHTML='';items.forEach(([k,l])=>{let b=document.createElement('button');b.textContent=l;if(k==cur)b.className='on';b.onclick=()=>fn(k);el.appendChild(b)})}
+function renderBtns(){btns($('markets'),Object.keys(M).map(k=>[k,k]),market,k=>{market=k;renderBtns();load()});
+btns($('tfs'),[[60,'1m'],[120,'2m'],[180,'3m'],[300,'5m']],tf,k=>{tf=k;renderBtns();load()})}
+function candles(){return new Promise((res,rej)=>{let ws=new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public');
+ws.onopen=()=>ws.send(JSON.stringify({ticks_history:M[market].s,style:'candles',granularity:tf,count:140,end:'latest'}));
+ws.onmessage=e=>{let d=JSON.parse(e.data);ws.close();d.candles?res(d.candles):rej((d.error&&d.error.message)||'no data')};
+ws.onerror=()=>rej('connection');setTimeout(()=>rej('timeout'),9000)})}
+function swings(c){let hi=[],lo=[];for(let i=2;i<c.length-2;i++){if(c[i].high>=Math.max(c[i-1].high,c[i-2].high,c[i+1].high,c[i+2].high))hi.push(c[i].high);
+if(c[i].low<=Math.min(c[i-1].low,c[i-2].low,c[i+1].low,c[i+2].low))lo.push(c[i].low)}return{hi,lo}}
+function level(points,price,above){let tol=price*0.0006,best=null;points.forEach(p=>{if(above?p<=price:p>=price)return;let t=points.filter(q=>Math.abs(q-p)<=tol).length;
+if(!best||t>best.t||(t==best.t&&Math.abs(p-price)<Math.abs(best.p-price)))best={p,t}});return best}
+async function load(){try{let c=await candles(),dec=M[market].dec,f=v=>v.toFixed(dec);
+let closed=c.slice(0,-1),last=closed[closed.length-1],prev=closed[closed.length-2],price=c[c.length-1].close;
+let sw=swings(closed.slice(0,-1)),hi=sw.hi,lo=sw.lo;
+let R=level(hi,prev.close,true),S=level(lo,prev.close,false);
+let structure=hi.length>1&&lo.length>1?(hi[hi.length-1]>hi[hi.length-2]&&lo[lo.length-1]>lo[lo.length-2]?'Uptrend HH/HL':hi[hi.length-1]<hi[hi.length-2]&&lo[lo.length-1]<lo[lo.length-2]?'Downtrend LH/LL':'Sideways'):'Sideways';
+let engulfB=last.close>last.open&&prev.close<prev.open&&last.close>=prev.open&&last.open<=prev.close;
+let engulfS=last.close<last.open&&prev.close>prev.open&&last.close<=prev.open&&last.open>=prev.close;
+let sig='WAIT',why='No candle close through a level yet. No close = no trade bro.';
+let entry=last.close,sl=null,tp=null;
+if(R&&last.close>R.p&&prev.close<=R.p){sig='BUY';sl=Math.min.apply(null,closed.slice(-6).map(x=>x.low));tp=entry+(entry-sl)*4;
+why='Candle CLOSED above resistance '+f(R.p)+' ('+R.t+' touches). Breakout confirmed.'}
+else if(S&&last.close<S.p&&prev.close>=S.p){sig='SELL';sl=Math.max.apply(null,closed.slice(-6).map(x=>x.high));tp=entry-(sl-entry)*4;
+why='Candle CLOSED below support '+f(S.p)+' ('+S.t+' touches). Breakout confirmed.'}
+else if(R&&last.high>R.p&&last.close<R.p){why='Fakeout: wick above resistance '+f(R.p)+', closed back below. Do NOT buy.'}
+else if(S&&last.low<S.p&&last.close>S.p){why='Fakeout/sweep: wick below support '+f(S.p)+', closed back above. Do NOT sell.'}
+let el=$('signal');el.textContent=sig=='WAIT'?'⏳ WAIT':sig=='BUY'?'🟢 BUY':'🔴 SELL';el.className=sig.toLowerCase();$('why').textContent=why;
+let be=sl?entry+(tp-entry)/2:null;
+$('levels').innerHTML=[['Price',f(price)],['Structure',structure],['Resistance',R?f(R.p)+' ('+R.t+' touches)':'—'],['Support',S?f(S.p)+' ('+S.t+' touches)':'—'],
+['Entry (signal)',sig=='WAIT'?'— wait':f(entry)],['Stop loss',sl?f(sl):'—'],['Take profit 1:4',tp?f(tp):'—'],['Breakeven at 1:2',be?f(be):'—']]
+.map(x=>'<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
+$('checks').innerHTML=['Market '+market+', timeframe '+(tf/60)+'m, last closed candle '+f(last.close),
+'Resistance = swing highs clustered, '+(R?R.t:0)+' touches. Support = swing lows, '+(S?S.t:0)+' touches. 2+ touches = valid level.',
+'Structure: '+structure+' from last swing high/low.',
+engulfB?'Bullish engulfing candle formed ✅':engulfS?'Bearish engulfing candle formed ✅':'No engulfing candle on last close.',
+sig=='WAIT'?'Entry rule NOT met: need candle close through support/resistance.':'Entry rule met: candle closed through level. SL beyond swing so one wick cannot kill you.',
+'Risk 1%, TP 1:4, move SL to breakeven at 1:2, stop day after 2 losses.'].map(x=>'<li>'+x+'</li>').join('');
+let bal=+$('bal').value||0,risk=+$('risk').value||1;
+if(sl){let dist=Math.abs(entry-sl),unit=market=='XAUUSD'?dist/0.1:dist,lot=Math.floor((bal*risk/100)/(unit*M[market].pv)*100)/100;
+$('lot').innerHTML='SL distance <b>'+f(dist)+'</b> → lot <b class="gold">'+(lot>=0.01?lot.toFixed(2):'below 0.01 — NO TRADE at this risk')+'</b> <small>(estimate, check MT5 symbol spec)</small>'}
+else $('lot').textContent='Lot appears when a BUY/SELL signal is ready.';
+draw(c,S,R);session();
+}catch(e){$('signal').textContent='⏳ WAIT';$('why').textContent='Live data problem: '+e+'. Retrying…'}
+clearTimeout(timer);timer=setTimeout(load,30000)}
+function draw(c,S,R){let x=$('chart').getContext('2d'),W=1000,H=520;c=c.slice(-60);
+let mn=Math.min.apply(null,c.map(v=>v.low)),mx=Math.max.apply(null,c.map(v=>v.high)),pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
+let Y=v=>H-(v-mn)/(mx-mn)*H;x.clearRect(0,0,W,H);
+[[S,'#2ee66b','SUPPORT'],[R,'#ff5252','RESISTANCE']].forEach(function(a){let L=a[0],col=a[1],t=a[2];if(!L)return;x.strokeStyle=col;x.setLineDash([8,6]);
+x.beginPath();x.moveTo(0,Y(L.p));x.lineTo(W,Y(L.p));x.stroke();x.setLineDash([]);x.fillStyle=col;x.font='bold 22px sans-serif';x.fillText(t+' '+L.p.toFixed(M[market].dec),12,Y(L.p)-8)});
+let w=W/c.length;c.forEach((v,i)=>{let up=v.close>=v.open;x.strokeStyle=x.fillStyle=up?'#2f7bff':'#ff4040';
+x.beginPath();x.moveTo(i*w+w/2,Y(v.high));x.lineTo(i*w+w/2,Y(v.low));x.stroke();
+let y1=Y(Math.max(v.open,v.close)),y2=Y(Math.min(v.open,v.close));x.fillRect(i*w+2,y1,w-4,Math.max(3,y2-y1))})}
+function session(){let now=new Date(),mus=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Muscat',hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
+let h=+mus.slice(0,2),m=+mus.slice(3),mins=h*60+m;
+$('session').innerHTML='Muscat now <b>'+mus+'</b>. New York open <b>6:30 PM</b>, trade window <b>6:30–8:00 PM</b> winter. '+
+(mins>=1110&&mins<1200?'<b class="gold">SESSION LIVE — mark levels, wait for close.</b>':mins<1110?'Mark one support + one resistance at 6:00 PM.':'Session done. Journal result, no revenge trades.')}
+$('bal').oninput=$('risk').oninput=load;renderBtns();load();setInterval(session,30000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
